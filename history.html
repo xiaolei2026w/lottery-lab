@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>历史开奖数据 · 走势研习社</title>
+<link rel="stylesheet" href="assets/css/style.css?v=7354399054">
+<style>
+  .tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab {
+    padding: 8px 16px; border-radius: 10px; font-size: 14px; cursor: pointer;
+    border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--text-dim);
+    transition: .18s; user-select: none;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.on { color: #fff; background: rgba(255,77,94,.16); border-color: rgba(255,77,94,.4); }
+  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .toolbar .spacer { flex: 1; }
+  .pager { display: flex; gap: 6px; align-items: center; justify-content: center; padding: 16px 0 4px; flex-wrap: wrap; }
+  .pager button {
+    min-width: 34px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 13px;
+    border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--text-dim);
+    font-family: inherit;
+  }
+  .pager button:hover:not(:disabled) { color: var(--text); border-color: var(--line-strong); }
+  .pager button.on { background: rgba(255,77,94,.18); border-color: rgba(255,77,94,.45); color: #fff; font-weight: 700; }
+  .pager button:disabled { opacity: .35; cursor: not-allowed; }
+  .pager .info { font-size: 12px; color: var(--text-mute); margin: 0 8px; }
+  .hl { color: var(--gold); font-weight: 700; }
+  tr.new-row { animation: rowIn .4s ease both; }
+  @keyframes rowIn { from { background: rgba(255,77,94,.12); } to { background: transparent; } }
+</style>
+</head>
+<body>
+
+<main class="wrap">
+  <div class="page-hd">
+    <div class="crumb"><a href="index.html">首页</a> / 历史开奖</div>
+    <h1>历史开奖数据</h1>
+    <p class="lead">全部收录期次的开奖记录，支持玩法切换、期号搜索、按和值排序与分页浏览。</p>
+  </div>
+
+  <div class="tabs">
+    <div class="tab on" data-key="SSQ">双色球</div>
+    <div class="tab" data-key="DLT">大乐透</div>
+  </div>
+
+  <section class="card">
+    <div class="card-bd">
+      <div class="toolbar">
+        <input type="text" id="q" placeholder="搜索期号或日期，如 2026140 / 12-06" style="width:260px">
+        <select id="sort">
+          <option value="issue-desc">期号 · 新→旧</option>
+          <option value="issue-asc">期号 · 旧→新</option>
+          <option value="sum-desc">和值 · 高→低</option>
+          <option value="sum-asc">和值 · 低→高</option>
+        </select>
+        <select id="size">
+          <option value="10">每页 10 条</option>
+          <option value="20" selected>每页 20 条</option>
+          <option value="50">每页 50 条</option>
+        </select>
+        <div class="spacer"></div>
+        <span class="tag gray" id="total-tip"></span>
+      </div>
+
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:110px">期号</th>
+              <th style="width:120px">开奖日期</th>
+              <th>开奖号码</th>
+              <th style="width:90px">和值</th>
+              <th style="width:90px">奇:偶</th>
+              <th style="width:90px">跨度</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+
+      <div class="pager" id="pager"></div>
+    </div>
+  </section>
+
+  <div style="margin-top:18px" class="notice">
+    <span class="ic">ℹ️</span>
+    <div>本页数据为真实历史开奖记录（数据源：data.17500.cn 公开数据），覆盖双色球自 2003 年首期至今、大乐透自 2007 年首期至今。可用 <code class="mono">node tools/sync_real_data.js</code> 一键更新至最新一期。</div>
+  </div>
+</main>
+
+<script src="assets/js/data.js?v=7354399054"></script>
+<script src="assets/js/engine.js?v=7354399054"></script>
+<script src="assets/js/common.js?v=7354399054"></script>
+<script>
+(function () {
+  UI.init();
+
+  const state = { key: 'SSQ', q: '', sort: 'issue-desc', size: 20, page: 1 };
+
+  const $ = (id) => document.getElementById(id);
+
+  function mainOf(d) { return state.key === 'SSQ' ? d.red : d.front; }
+  function specOf(d) { return state.key === 'SSQ' ? [d.blue] : d.back; }
+
+  function filtered() {
+    let list = UI.getDraws(state.key).slice();
+    const q = state.q.trim();
+    if (q) list = list.filter((d) => d.issue.includes(q) || d.date.includes(q));
+    const sumOf = (d) => mainOf(d).reduce((a, b) => a + b, 0);
+    const cmp = {
+      'issue-desc': (a, b) => b.issue.localeCompare(a.issue),
+      'issue-asc': (a, b) => a.issue.localeCompare(b.issue),
+      'sum-desc': (a, b) => sumOf(b) - sumOf(a),
+      'sum-asc': (a, b) => sumOf(a) - sumOf(b),
+    }[state.sort];
+    return list.sort(cmp);
+  }
+
+  function render() {
+    const all = filtered();
+    const pages = Math.max(1, Math.ceil(all.length / state.size));
+    if (state.page > pages) state.page = pages;
+    const start = (state.page - 1) * state.size;
+    const rows = all.slice(start, start + state.size);
+
+    $('total-tip').textContent = `共 ${all.length} 期`;
+
+    if (!rows.length) {
+      $('rows').innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-mute);padding:34px 0">没有匹配的记录</td></tr>`;
+    } else {
+      $('rows').innerHTML = rows
+        .map((d, i) => {
+          const main = mainOf(d);
+          const sum = main.reduce((a, b) => a + b, 0);
+          const odd = main.filter((n) => n % 2 === 1).length;
+          const span = Math.max(...main) - Math.min(...main);
+          return `<tr class="${i === 0 && state.page === 1 ? 'new-row' : ''}">
+            <td class="mono">${d.issue}</td>
+            <td style="color:var(--text-dim)">${d.date}</td>
+            <td>${UI.balls(main, state.key === 'SSQ' ? 'red' : 'orange', 'sm')}
+                <span class="ball-sep">+</span>${UI.balls(specOf(d), 'blue', 'sm')}</td>
+            <td class="num">${sum}</td>
+            <td class="num" style="color:var(--text-dim)">${odd}:${main.length - odd}</td>
+            <td class="num" style="color:var(--text-dim)">${span}</td>
+          </tr>`;
+        })
+        .join('');
+    }
+
+    // 分页
+    const btn = (label, p, on, dis) =>
+      `<button ${dis ? 'disabled' : ''} class="${on ? 'on' : ''}" data-p="${p}">${label}</button>`;
+    let html = btn('‹', state.page - 1, false, state.page === 1);
+    const nums = [];
+    for (let p = 1; p <= pages; p++) {
+      if (p === 1 || p === pages || Math.abs(p - state.page) <= 1) nums.push(p);
+      else if (nums[nums.length - 1] !== '...') nums.push('...');
+    }
+    nums.forEach((p) => {
+      if (p === '...') html += `<span class="info">…</span>`;
+      else html += btn(p, p, p === state.page, false);
+    });
+    html += btn('›', state.page + 1, false, state.page === pages);
+    html += `<span class="info">第 ${state.page} / ${pages} 页</span>`;
+    $('pager').innerHTML = html;
+
+    $('pager').querySelectorAll('button[data-p]').forEach((b) => {
+      b.onclick = () => {
+        const p = +b.dataset.p;
+        if (p >= 1 && p <= pages) { state.page = p; render(); }
+      };
+    });
+  }
+
+  document.querySelectorAll('.tab').forEach((t) => {
+    t.onclick = () => {
+      document.querySelectorAll('.tab').forEach((x) => x.classList.remove('on'));
+      t.classList.add('on');
+      state.key = t.dataset.key;
+      state.page = 1;
+      render();
+    };
+  });
+
+  $('q').oninput = (e) => { state.q = e.target.value; state.page = 1; render(); };
+  $('sort').onchange = (e) => { state.sort = e.target.value; state.page = 1; render(); };
+  $('size').onchange = (e) => { state.size = +e.target.value; state.page = 1; render(); };
+
+  render();
+})();
+</script>
+</body>
+</html>

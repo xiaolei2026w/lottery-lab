@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>走势研习社 · 双色球 / 大乐透 历史走势分析</title>
+<meta name="description" content="双色球、大乐透历史开奖数据的频次、遗漏、和值、区间分布统计与算法选号演示。">
+<link rel="stylesheet" href="assets/css/style.css?v=7354399054">
+<style>
+  .hero { padding: 56px 0 34px; }
+  .hero .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; letter-spacing: 1.4px; color: var(--gold);
+    padding: 5px 12px; border-radius: 99px;
+    border: 1px solid rgba(255,181,71,.3); background: rgba(255,181,71,.08);
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-size: 46px; line-height: 1.16; letter-spacing: -.035em; max-width: 780px;
+  }
+  .hero h1 em {
+    font-style: normal;
+    background: linear-gradient(100deg, #ff6b7a 10%, #ffb547 55%, #7fb4ff 95%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero .lead { color: var(--text-dim); font-size: 16px; max-width: 640px; margin-top: 16px; }
+  .hero-actions { display: flex; gap: 12px; margin-top: 26px; flex-wrap: wrap; }
+
+  .lottery-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 34px; }
+  .lc {
+    position: relative; overflow: hidden; padding: 24px; border-radius: 18px;
+    border: 1px solid var(--line);
+    background: linear-gradient(150deg, rgba(255,255,255,.07), rgba(255,255,255,.015) 60%);
+    transition: .22s;
+  }
+  .lc::after {
+    content: ""; position: absolute; width: 240px; height: 240px; right: -90px; top: -110px;
+    border-radius: 50%; filter: blur(10px); opacity: .5; pointer-events: none;
+  }
+  .lc.ssq::after { background: radial-gradient(circle, rgba(255,77,94,.45), transparent 68%); }
+  .lc.dlt::after { background: radial-gradient(circle, rgba(255,140,50,.45), transparent 68%); }
+  .lc:hover { transform: translateY(-3px); border-color: rgba(255,255,255,.22); box-shadow: 0 22px 54px rgba(0,0,0,.5); }
+  .lc .ttl { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; }
+  .lc .meta { font-size: 12.5px; color: var(--text-mute); margin-top: 3px; }
+  .lc .draw-line { margin: 18px 0 16px; display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .lc .draw-cap { font-size: 12px; color: var(--text-mute); margin-bottom: 9px; display: flex; justify-content: space-between; }
+  .lc .go { font-size: 13px; color: var(--red); font-weight: 700; display: inline-flex; gap: 5px; align-items: center; }
+  .lc.dlt .go { color: #ff9a4d; }
+
+  .feature-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 18px; }
+  .feat { padding: 20px; border-radius: 14px; background: rgba(255,255,255,.035); border: 1px solid var(--line); }
+  .feat .ic {
+    width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
+    font-size: 17px; margin-bottom: 12px;
+    background: rgba(255,77,94,.12); border: 1px solid rgba(255,77,94,.24);
+  }
+  .feat h4 { font-size: 14.5px; }
+  .feat p { font-size: 13px; color: var(--text-dim); margin-top: 6px; line-height: 1.6; }
+
+  .section-hd { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 52px 0 18px; }
+  .section-hd h2 { font-size: 22px; }
+  .section-hd .sub { font-size: 13px; color: var(--text-mute); margin-top: 5px; }
+
+  @media (max-width: 940px) {
+    .hero h1 { font-size: 30px; }
+    .lottery-cards { grid-template-columns: 1fr; }
+    .feature-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="eyebrow">◆ 纯统计 · 不承诺中奖</span>
+    <h1>把每一期开奖，<br>拆成可验证的<em>数字</em>。</h1>
+    <p class="lead">
+      汇总双色球与大乐透的历史开奖，做频次、遗漏、和值、奇偶、区间五维统计，
+      再用四种加权策略给出参考号码。所有算法与参数公开，结果可复现、可自行校验。
+    </p>
+    <div class="hero-actions">
+      <a class="btn primary" href="ssq.html">开始分析双色球</a>
+      <a class="btn" href="dlt.html">查看大乐透</a>
+      <a class="btn ghost" href="method.html">算法是怎么算的</a>
+    </div>
+  </section>
+
+  <section class="lottery-cards">
+    <a class="lc ssq" href="ssq.html">
+      <div class="ttl">🔴 双色球</div>
+      <div class="meta">红球 33 选 6 · 蓝球 16 选 1 · 每周二、四、日开奖</div>
+      <div class="draw-line" id="ssq-latest"></div>
+      <div class="draw-cap"><span>最新一期</span><span id="ssq-issue"></span></div>
+      <span class="go">进入走势分析 →</span>
+    </a>
+    <a class="lc dlt" href="dlt.html">
+      <div class="ttl">🟠 大乐透</div>
+      <div class="meta">前区 35 选 5 · 后区 12 选 2 · 每周一、三、六开奖</div>
+      <div class="draw-line" id="dlt-latest"></div>
+      <div class="draw-cap"><span>最新一期</span><span id="dlt-issue"></span></div>
+      <span class="go">进入走势分析 →</span>
+    </a>
+  </section>
+
+  <div class="section-hd">
+    <div>
+      <h2>四维统计 + 四种策略</h2>
+      <div class="sub">统计口径与权重全部公开，可自行复核</div>
+    </div>
+    <a class="btn sm" href="method.html">查看公式</a>
+  </div>
+
+  <div class="feature-grid">
+    <div class="feat">
+      <div class="ic">📊</div>
+      <h4>频次统计</h4>
+      <p>统计窗口内每个号码的出现次数，与理论期望值对比，划分热 / 温 / 冷三档。</p>
+    </div>
+    <div class="feat">
+      <div class="ic">⏳</div>
+      <h4>遗漏分析</h4>
+      <p>记录每个号码距离上次出现的期数，并给出当前最大遗漏与平均遗漏。</p>
+    </div>
+    <div class="feat">
+      <div class="ic">⚖️</div>
+      <h4>形态分布</h4>
+      <p>和值区间、奇偶比、大小比、三区分布、连号出现率，判断号码组合是否「像历史」。</p>
+    </div>
+    <div class="feat">
+      <div class="ic">🎲</div>
+      <h4>加权选号</h4>
+      <p>均衡 / 热号 / 冷号 / 遗漏四种权重方案，加权不放回抽样并做形态校验。</p>
+    </div>
+  </div>
+
+  <div class="section-hd">
+    <div>
+      <h2>进阶：三个真有内容的工具</h2>
+      <div class="sub">回测告诉你真相，覆盖设计是唯一有数学价值的优化</div>
+    </div>
+  </div>
+
+  <div class="grid g3">
+    <a class="card" href="backtest.html" style="padding:22px;display:block;transition:.2s">
+      <div style="font-size:26px;margin-bottom:10px">📊</div>
+      <h4 style="font-size:15.5px;margin-bottom:6px">策略回测</h4>
+      <p style="font-size:13px;color:var(--text-dim);line-height:1.7">
+        严格前向回测：每期只用该期之前的数据选号。四种策略 + <b style="color:var(--purple)">随机基准</b>对照，
+        输出 ROI、累计盈亏曲线、各奖级命中数。
+      </p>
+      <div style="margin-top:12px;font-size:12px;color:var(--red);font-weight:700">看看算法到底有没有用 →</div>
+    </a>
+
+    <a class="card" href="wheel.html" style="padding:22px;display:block;transition:.2s">
+      <div style="font-size:26px;margin-bottom:10px">🧩</div>
+      <h4 style="font-size:15.5px;margin-bottom:6px">组合覆盖设计</h4>
+      <p style="font-size:13px;color:var(--text-dim);line-height:1.7">
+        选一个号码池，用最少注数保证「只要池中出现 t 个开奖号，就至少中这 t 个」。
+        组合数学 covering design，唯一有严肃数学基础的优化。
+      </p>
+      <div style="margin-top:12px;font-size:12px;color:var(--red);font-weight:700">用 23 注代替 210 注 →</div>
+    </a>
+
+    <a class="card" href="ssq.html" style="padding:22px;display:block;transition:.2s">
+      <div style="font-size:26px;margin-bottom:10px">🎯</div>
+      <h4 style="font-size:15.5px;margin-bottom:6px">冷门度评分</h4>
+      <p style="font-size:13px;color:var(--text-dim);line-height:1.7">
+        每注打 0–100 分，越高越容易被大众选中。避开生日号、连号、等差，
+        <b style="color:var(--green)">中奖概率不变但少被摊薄奖金</b>。
+      </p>
+      <div style="margin-top:12px;font-size:12px;color:var(--red);font-weight:700">在选号器里查看 →</div>
+    </a>
+  </div>
+
+  <div style="margin-top:40px" class="notice">
+    <span class="ic">⚠️</span>
+    <div>
+      <b>重要说明：</b>彩票每期开奖都是独立随机事件，历史统计无法提高单注中奖概率。
+      本站的「选号」只是把统计结果按既定权重转成号码，属于算法演示，
+      <b>不构成投注建议，也不承诺任何中奖结果</b>。请理性看待，量力而行，未满 18 周岁请勿购买彩票。
+    </div>
+  </div>
+
+  <div style="margin-top:26px; padding-bottom:10px">
+    <div class="stat-grid" id="overview-stats"></div>
+  </div>
+</main>
+
+<script src="assets/js/data.js?v=7354399054"></script>
+<script src="assets/js/engine.js?v=7354399054"></script>
+<script src="assets/js/common.js?v=7354399054"></script>
+<script>
+(function () {
+  UI.init();
+
+  const SSQ = UI.getDraws('SSQ');
+  const DLT = UI.getDraws('DLT');
+
+  const s = SSQ[0], d = DLT[0];
+  if (s) {
+    document.getElementById('ssq-latest').innerHTML = UI.drawBalls(LotteryEngine.CONF.SSQ, s, 'lg');
+    document.getElementById('ssq-issue').textContent = `第 ${s.issue} 期 · ${s.date}`;
+  }
+  if (d) {
+    document.getElementById('dlt-latest').innerHTML = UI.drawBalls(LotteryEngine.CONF.DLT, d, 'lg');
+    document.getElementById('dlt-issue').textContent = `第 ${d.issue} 期 · ${d.date}`;
+  }
+
+  const stS = LotteryEngine.analyze(LotteryEngine.CONF.SSQ, SSQ, 30);
+  const stD = LotteryEngine.analyze(LotteryEngine.CONF.DLT, DLT, 30);
+
+  document.getElementById('overview-stats').innerHTML = [
+    ['收录期数', (SSQ.length + DLT.length), '期'],
+    ['双色球近 30 期均和值', stS.sumStats.avg, ''],
+    ['大乐透近 30 期均和值', stD.sumStats.avg, ''],
+    ['最新开奖日期', UI.latestDate('SSQ'), ''],
+  ].map(([k, v, u]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}<small>${u}</small></div></div>`).join('');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>组合覆盖设计 · 走势研习社</title>
+<link rel="stylesheet" href="assets/css/style.css?v=7354399054">
+<style>
+  .pick-grid {
+    display: grid; gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+  }
+  .pick {
+    aspect-ratio: 1; border-radius: 10px; cursor: pointer;
+    display: grid; place-items: center;
+    font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums;
+    border: 1px solid var(--line); background: rgba(255,255,255,.04);
+    color: var(--text-dim); transition: .15s; user-select: none;
+  }
+  .pick:hover { border-color: rgba(255,255,255,.3); color: var(--text); }
+  .pick.on {
+    color: #fff; border-color: transparent;
+    background: radial-gradient(circle at 34% 26%, #ff7b86, #ff4d5e 46%, #d92a3c 100%);
+    box-shadow: 0 6px 14px rgba(217,42,60,.35);
+  }
+  .pick.on.blue { background: radial-gradient(circle at 34% 26%, #7fb4ff, #3d8bff 46%, #1c5fd0 100%); box-shadow: 0 6px 14px rgba(28,95,208,.35); }
+
+  .pool-stat { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--text-dim); align-items: center; }
+  .pool-stat b { color: var(--gold); font-size: 15px; }
+
+  .ticket-row {
+    display: grid; grid-template-columns: 34px 1fr; gap: 12px;
+    align-items: center; padding: 9px 0; border-bottom: 1px dashed var(--line);
+  }
+  .ticket-row:last-child { border-bottom: none; }
+  .ticket-row .idx {
+    font-size: 11px; color: var(--text-mute); text-align: center;
+    border: 1px solid var(--line); border-radius: 6px; padding: 2px 0;
+  }
+
+  .guarantee-box {
+    padding: 16px 18px; border-radius: 13px;
+    background: linear-gradient(135deg, rgba(47,214,163,.1), rgba(47,214,163,.03));
+    border: 1px solid rgba(47,214,163,.3);
+  }
+  .guarantee-box .big { font-size: 19px; font-weight: 800; color: #6fe3c0; }
+  .guarantee-box .sub { font-size: 13px; color: var(--text-dim); margin-top: 6px; line-height: 1.7; }
+
+  .save-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; padding: 3px 10px; border-radius: 99px;
+    background: rgba(47,214,163,.14); color: #6fe3c0; border: 1px solid rgba(47,214,163,.3);
+  }
+  .verify-ok { color: #6fe3c0; }
+  .verify-bad { color: #ff8b95; }
+  #tickets-box { max-height: 520px; overflow-y: auto; }
+</style>
+</head>
+<body>
+
+<main class="wrap">
+  <div class="page-hd">
+    <div class="crumb"><a href="index.html">首页</a> / 覆盖设计</div>
+    <h1>组合覆盖设计（缩水）</h1>
+    <p class="lead">
+      这是本站唯一有严肃数学基础的选号优化。你选一个号码池，系统用<b>最少的注数</b>保证：
+      只要开奖号码里有 t 个落在你的池子里，就至少有一注命中这 t 个。
+      它<b>不提高中奖概率</b>，只是在固定预算下把「保底能中什么」做到最优。
+    </p>
+  </div>
+
+  <section class="card" style="margin-bottom:18px">
+    <div class="card-hd">
+      <h3>第一步：选择号码池</h3>
+      <span class="sub" id="pool-tip"></span>
+    </div>
+    <div class="card-bd">
+      <div class="field" style="margin-bottom:14px;max-width:200px">
+        <label>玩法</label>
+        <select id="key-select">
+          <option value="SSQ">双色球</option>
+          <option value="DLT">大乐透</option>
+        </select>
+      </div>
+
+      <div style="font-size:12px;color:var(--text-mute);margin-bottom:8px">主号（点击选择，至少选 <span id="min-k"></span> 个）</div>
+      <div class="pick-grid" id="main-grid"></div>
+
+      <div style="font-size:12px;color:var(--text-mute);margin:16px 0 8px">副号（可选，会附加到每一注）</div>
+      <div class="pick-grid" id="spec-grid"></div>
+
+      <div class="pool-stat" style="margin-top:16px">
+        <span>已选主号 <b id="cnt-main">0</b> 个</span>
+        <span>全包注数 <b id="full-cnt">-</b></span>
+        <span>全包成本 <b id="full-cost">-</b></span>
+        <button class="btn ghost sm" id="clear-btn">清空</button>
+        <button class="btn ghost sm" id="auto-btn">用近期热号填充</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-bottom:18px">
+    <div class="card-hd">
+      <h3>第二步：设置保证等级</h3>
+      <span class="sub">t 越大，保底越强，注数也越多</span>
+    </div>
+    <div class="card-bd">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;align-items:end">
+        <div class="field">
+          <label>保证命中主号个数 t</label>
+          <select id="t-select"></select>
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <button class="btn primary" id="build-btn">生成覆盖方案</button>
+        </div>
+      </div>
+      <div id="t-hint" style="font-size:12.5px;color:var(--text-mute);margin-top:10px"></div>
+    </div>
+  </section>
+
+  <div id="output"></div>
+
+  <div class="notice" style="margin-top:20px">
+    <span class="ic">💡</span>
+    <div>
+      <b>必须理解的边界：</b>覆盖设计保证的是「如果你的号码池里出现了 t 个开奖号码，你至少中这 t 个」。
+      但它<b>不能</b>保证开奖号码会落在你的池子里 —— 这才是关键的概率瓶颈。
+      另外，它<b>不改变单注中奖概率</b>，只是把「保底」做到了数学最优。
+      用贪心算法近似求解（精确最优是 NP-hard），结果通常比理论最优多几注。
+    </div>
+  </div>
+</main>
+
+<script src="assets/js/data.js?v=7354399054"></script>
+<script src="assets/js/engine.js?v=7354399054"></script>
+<script src="assets/js/wheel.js?v=7354399054"></script>
+<script src="assets/js/common.js?v=7354399054"></script>
+<script>
+(function () {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const state = { key: 'SSQ', main: [], special: [], t: 4 };
+
+  function conf() { return LotteryEngine.CONF[state.key]; }
+
+  /* ---------- 渲染号码选择格 ---------- */
+  function renderGrids() {
+    const c = conf();
+
+    $('main-grid').innerHTML = Array.from({ length: c.mainMax }, (_, i) => i + 1)
+      .map((n) => `<div class="pick ${state.main.includes(n) ? 'on' : ''}" data-main="${n}">${UI.pad2(n)}</div>`)
+      .join('');
+
+    $('spec-grid').innerHTML = Array.from({ length: c.specialMax }, (_, i) => i + 1)
+      .map((n) => `<div class="pick blue ${state.special.includes(n) ? 'on' : ''}" data-spec="${n}">${UI.pad2(n)}</div>`)
+      .join('');
+
+    $('main-grid').querySelectorAll('[data-main]').forEach((el) => {
+      el.onclick = () => {
+        const n = +el.dataset.main;
+        const i = state.main.indexOf(n);
+        if (i >= 0) state.main.splice(i, 1);
+        else state.main.push(n);
+        state.main.sort((a, b) => a - b);
+        el.classList.toggle('on');
+        updatePoolStat();
+      };
+    });
+
+    $('spec-grid').querySelectorAll('[data-spec]').forEach((el) => {
+      el.onclick = () => {
+        const n = +el.dataset.spec;
+        const i = state.special.indexOf(n);
+        if (i >= 0) state.special.splice(i, 1);
+        else if (state.special.length < c.specialCount) state.special.push(n);
+        else { state.special.shift(); state.special.push(n); }
+        state.special.sort((a, b) => a - b);
+        renderGrids();
+        updatePoolStat();
+      };
+    });
+
+    $('min-k').textContent = c.mainCount;
+    $('pool-tip').textContent = `${c.name}：主号 1-${c.mainMax}，每注取 ${c.mainCount} 个`;
+  }
+
+  function updatePoolStat() {
+    const c = conf();
+    const v = state.main.length;
+    $('cnt-main').textContent = v;
+
+    if (v >= c.mainCount) {
+      const full = LotteryWheel.comb(v, c.mainCount);
+      $('full-cnt').textContent = full.toLocaleString('zh-CN') + ' 注';
+      $('full-cost').textContent = (full * c.fee).toLocaleString('zh-CN') + ' 元';
+    } else {
+      $('full-cnt').textContent = '-';
+      $('full-cost').textContent = '-';
+    }
+
+    // 更新 t 选项
+    const maxT = Math.min(c.mainCount, v);
+    const opts = [];
+    for (let t = 2; t <= maxT; t++) opts.push(t);
+    $('t-select').innerHTML = opts
+      .map((t) => `<option value="${t}" ${t === state.t ? 'selected' : ''}>t = ${t}</option>`)
+      .join('');
+    // 号码池不足或 t 越界时，收敛到合法范围（优先默认 4）
+    if (opts.length === 0) {
+      state.t = 0;
+    } else if (!opts.includes(state.t)) {
+      state.t = opts.includes(4) ? 4 : opts[opts.length - 1];
+      $('t-select').value = state.t;
+    }
+    updateTHint();
+  }
+
+  function updateTHint() {
+    const c = conf();
+    const g = (LotteryWheel.GUARANTEE[state.key] || {})[state.t];
+    if (!g) { $('t-hint').textContent = ''; return; }
+    $('t-hint').innerHTML = `保证等级 t = ${state.t} → 保底奖级：<b style="color:var(--gold)">${g.prize}</b>。${g.note}`;
+  }
+
+  /* ---------- 生成方案 ---------- */
+  function build() {
+    const c = conf();
+    if (state.main.length < c.mainCount) {
+      $('output').innerHTML = `<div class="notice"><span class="ic">✘</span><div>请至少选择 ${c.mainCount} 个主号（当前 ${state.main.length} 个）</div></div>`;
+      return;
+    }
+    if (!state.t || state.t < 2) {
+      $('output').innerHTML = `<div class="notice"><span class="ic">✘</span><div>请先选择一个保证等级 t（至少为 2）</div></div>`;
+      return;
+    }
+
+    $('output').innerHTML = '<div class="loading" style="text-align:center;padding:40px;color:var(--text-mute)">正在计算覆盖方案…</div>';
+
+    setTimeout(() => {
+      const t0 = performance.now();
+      let r;
+      try {
+        r = LotteryWheel.build({
+          key: state.key,
+          pool: state.main,
+          t: state.t,
+          special: state.special,
+          maxBlocks: 500,
+        });
+      } catch (e) {
+        $('output').innerHTML = `<div class="notice"><span class="ic">✘</span><div>${e.message}</div></div>`;
+        return;
+      }
+      const ms = Math.round(performance.now() - t0);
+      render(r, ms);
+    }, 30);
+  }
+
+  function render(r, ms) {
+    const c = conf();
+    const verifyHtml = r.verified.all
+      ? `<span class="verify-ok">✔ 已逐项校验：${r.verified.covered}/${r.verified.checked} 个 ${r.t} 元子集全部覆盖</span>`
+      : `<span class="verify-bad">✘ 未完全覆盖（${r.verified.covered}/${r.verified.checked}），请增加号码池或降低 t</span>`;
+
+    const ticketsHtml = r.tickets
+      .map((tk, i) => `<div class="ticket-row">
+        <div class="idx">${String(i + 1).padStart(2, '0')}</div>
+        <div class="balls">
+          ${UI.balls(tk.main, state.key === 'SSQ' ? 'red' : 'orange', 'sm')}
+          ${tk.special.length ? '<span class="ball-sep">+</span>' + UI.balls(tk.special, 'blue', 'sm') : ''}
+        </div>
+      </div>`)
+      .join('');
+
+    $('output').innerHTML = `
+      <div class="stat-grid" style="margin-bottom:18px">
+        <div class="stat"><div class="k">号码池</div><div class="v">${r.v}<small>个</small></div></div>
+        <div class="stat"><div class="k">覆盖注数</div><div class="v">${r.tickets.length}<small>注</small></div></div>
+        <div class="stat"><div class="k">全包注数</div><div class="v">${r.fullCount.toLocaleString('zh-CN')}<small>注</small></div></div>
+        <div class="stat"><div class="k">节省注数</div><div class="v" style="color:#6fe3c0">${(r.fullCount - r.tickets.length).toLocaleString('zh-CN')}<small>注</small></div></div>
+        <div class="stat"><div class="k">方案成本</div><div class="v">${r.cost}<small>元</small></div></div>
+        <div class="stat"><div class="k">覆盖率</div><div class="v">${(r.coverRate * 100).toFixed(1)}<small>%</small></div></div>
+      </div>
+
+      <section class="card" style="margin-bottom:18px">
+        <div class="card-hd">
+          <h3>保底承诺</h3>
+          <span class="sub">耗时 ${ms}ms</span>
+        </div>
+        <div class="card-bd">
+          <div class="guarantee-box">
+            <div class="big">只要开奖号码里有 ${r.t} 个落在你的 ${r.v} 个号码池里，至少中 ${r.guaranteePrize}</div>
+            <div class="sub">${r.guaranteeNote}</div>
+          </div>
+          <div style="margin-top:14px;font-size:13px;line-height:1.9;color:var(--text-dim)">
+            <div>· 用 <b>${r.tickets.length} 注</b> 覆盖了全部 <b>${r.totalTargets}</b> 个 ${r.t} 元组合，覆盖率 <b>${(r.coverRate * 100).toFixed(1)}%</b></div>
+            <div>· 全包需要 ${r.fullCount.toLocaleString('zh-CN')} 注（${r.fullCost.toLocaleString('zh-CN')} 元），本方案节省 <span class="save-badge">${(r.saveRatio * 100).toFixed(1)}%</span></div>
+            <div>· ${verifyHtml}</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd">
+          <h3>覆盖号码（${r.tickets.length} 注）</h3>
+          <button class="btn ghost sm" id="copy-wheel">复制全部</button>
+        </div>
+        <div class="card-bd" id="tickets-box">${ticketsHtml}</div>
+      </section>
+    `;
+
+    $('copy-wheel').onclick = async () => {
+      const txt = r.tickets
+        .map((tk, i) => `${i + 1}. ${tk.main.map(UI.pad2).join(' ')}${tk.special.length ? ' + ' + tk.special.map(UI.pad2).join(' ') : ''}`)
+        .join('\n');
+      try {
+        await navigator.clipboard.writeText(txt);
+        const b = $('copy-wheel');
+        const old = b.textContent;
+        b.textContent = '✓ 已复制';
+        setTimeout(() => (b.textContent = old), 1500);
+      } catch (e) { alert('浏览器不允许写剪贴板，请手动选择复制'); }
+    };
+  }
+
+  /* ---------- 交互绑定 ---------- */
+  $('key-select').onchange = () => {
+    state.key = $('key-select').value;
+    state.main = [];
+    state.special = [];
+    state.t = Math.min(4, conf().mainCount);
+    renderGrids();
+    updatePoolStat();
+    $('output').innerHTML = '';
+  };
+
+  $('t-select').onchange = () => { state.t = +$('t-select').value; updateTHint(); };
+
+  $('clear-btn').onclick = () => {
+    state.main = []; state.special = [];
+    renderGrids(); updatePoolStat();
+    $('output').innerHTML = '';
+  };
+
+  $('auto-btn').onclick = () => {
+    const c = conf();
+    const draws = UI.getDraws(state.key);
+    const st = LotteryEngine.analyze(c, draws, 30);
+    const hot = st.main.list.slice().sort((a, b) => b.count - a.count).slice(0, 10).map((x) => x.num).sort((a, b) => a - b);
+    state.main = hot;
+    renderGrids();
+    updatePoolStat();
+  };
+
+  $('build-btn').onclick = build;
+
+  document.addEventListener('DOMContentLoaded', function () {
+    UI.init();
+    document.title = '组合覆盖设计 · 走势研习社';
+    state.t = 4;
+    renderGrids();
+    updatePoolStat();
+  });
+})();
+</script>
+</body>
+</html>
