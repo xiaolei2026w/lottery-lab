@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>策略回测 · 走势研习社</title>
+<link rel="stylesheet" href="assets/css/style.css?v=7954614997">
+<style>
+  .ctrl-panel {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px; align-items: end;
+  }
+  .ctrl-panel .actions { display: flex; gap: 9px; }
+
+  .bt-table td, .bt-table th { white-space: nowrap; }
+  .bt-table .name { font-weight: 700; }
+  .bt-table .rank1 { color: var(--gold); }
+  .pos { color: #6fe3c0 !important; }
+  .neg { color: #ff8b95 !important; }
+  .bt-table tr.baseline { background: rgba(168,108,255,.07); }
+  .bt-table tr.baseline td:first-child { border-left: 2px solid var(--purple); }
+
+  .legend-row { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--text-mute); margin-top: 10px; }
+  .legend-row i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+
+  .verdict {
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 16px 18px; border-radius: 13px; margin-top: 16px;
+    background: rgba(61,139,255,.07); border: 1px solid rgba(61,139,255,.25);
+    font-size: 13.5px; line-height: 1.7; color: #b9d0f5;
+  }
+  .verdict.warn { background: rgba(255,181,71,.08); border-color: rgba(255,181,71,.28); color: #ffd79a; }
+  .verdict .ic { flex: none; font-size: 18px; }
+
+  .prize-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .samples { font-size: 12px; color: var(--text-mute); }
+  #cum-chart svg { width: 100%; height: 300px; display: block; }
+  .loading { text-align: center; padding: 40px; color: var(--text-mute); font-size: 14px; }
+  .bar-mini { height: 6px; border-radius: 99px; background: rgba(255,255,255,.07); overflow: hidden; min-width: 60px; }
+  .bar-mini i { display: block; height: 100%; border-radius: 99px; }
+</style>
+</head>
+<body>
+
+<main class="wrap">
+  <div class="page-hd">
+    <div class="crumb"><a href="index.html">首页</a> / 策略回测</div>
+    <h1>策略回测</h1>
+    <p class="lead">
+      用严格的前向回测检验每个选号策略：<b>每期只用该期之前的数据选号</b>，绝不用未来信息，
+      开奖后按官方奖级结算。同时跑一个「纯随机」对照组 —— 如果策略跑不赢随机，那它就只是心理安慰。
+    </p>
+  </div>
+
+  <section class="card" style="margin-bottom:18px">
+    <div class="card-hd">
+      <h3>回测参数</h3>
+      <span class="sub">建议回测 100 期以上，结果才有统计意义</span>
+    </div>
+    <div class="card-bd">
+      <div class="ctrl-panel">
+        <div class="field">
+          <label>玩法</label>
+          <select id="key-select">
+            <option value="SSQ">双色球</option>
+            <option value="DLT">大乐透</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>回测期数</label>
+          <select id="rounds-select">
+            <option value="50">50 期</option>
+            <option value="100" selected>100 期</option>
+            <option value="200">200 期</option>
+            <option value="300">300 期</option>
+            <option value="500">500 期</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>统计窗口</label>
+          <select id="window-select">
+            <option value="10">近 10 期</option>
+            <option value="20">近 20 期</option>
+            <option value="30" selected>近 30 期</option>
+            <option value="50">近 50 期</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>每期注数</label>
+          <select id="tickets-select">
+            <option value="1">1 注</option>
+            <option value="3">3 注</option>
+            <option value="5" selected>5 注</option>
+            <option value="10">10 注</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <div class="actions">
+            <button class="btn primary" id="run-btn">开始回测</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="legend-row">
+        <span><i style="background:#ff4d5e"></i>均衡型</span>
+        <span><i style="background:#ff9a4d"></i>热号型</span>
+        <span><i style="background:#3d8bff"></i>冷号型</span>
+        <span><i style="background:#a86cff"></i>遗漏型</span>
+        <span><i style="background:#5e6b87"></i>随机基准</span>
+      </div>
+    </div>
+  </section>
+
+  <div id="output">
+    <div class="loading">设置好参数后点「开始回测」</div>
+  </div>
+
+  <!-- ============ 我的购买记录回测 ============ -->
+  <section class="card" id="my-picks" style="margin-top:26px;border:1px solid rgba(168,108,255,.28)">
+    <div class="card-hd">
+      <h3>我的购买记录回测</h3>
+      <span class="sub">按你实际定选并购买的号码逐期结算</span>
+    </div>
+    <div class="card-bd">
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
+        <div class="field" style="margin:0">
+          <label style="font-size:12px">玩法</label>
+          <select id="my-key-select" style="min-width:120px">
+            <option value="SSQ">双色球</option>
+            <option value="DLT">大乐透</option>
+          </select>
+        </div>
+        <button class="btn ghost sm" id="my-refresh-btn">刷新结算</button>
+        <button class="btn ghost sm" id="my-export-btn">导出 CSV</button>
+        <span style="font-size:12px;color:var(--text-mute)">
+          在 <a href="ssq.html">双色球</a> / <a href="dlt.html">大乐透</a> 页勾选号码后点「定选并保存本期」即可记录
+        </span>
+      </div>
+      <div id="my-picks-body">
+        <div class="loading">还没有购买记录。先去走势页勾选你要买的号码并保存。</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="notice" style="margin-top:20px">
+    <span class="ic">⚠️</span>
+    <div>
+      <b>怎么读这个结果：</b>所有策略的长期回报率都会收敛到 <b>约 -49%</b>（官方返奖率约 51%）。
+      如果某个策略在某个区间「跑赢」了随机，那只是<b>随机波动</b>，拉长期数就会回归。
+      这正是本站想让你看到的东西：<b>没有任何选号法能改变期望值</b>。
+      奖金按固定参考值计算，一等奖等浮动奖以常见水平估算。
+    </div>
+  </div>
+</main>
+
+<script src="assets/js/data.js?v=7954614997"></script>
+<script src="assets/js/engine.js?v=7954614997"></script>
+<script src="assets/js/track.js?v=7954614997"></script>
+<script src="assets/js/backtest.js?v=7954614997"></script>
+<script src="assets/js/common.js?v=7954614997"></script>
+<script>
+(function () {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const COLORS = {
+    balance: '#ff4d5e', hot: '#ff9a4d', cold: '#3d8bff', omission: '#a86cff', random: '#5e6b87',
+  };
+
+  function money(n) {
+    const v = Math.round(n);
+    return (v > 0 ? '+' : '') + v.toLocaleString('zh-CN');
+  }
+  function moneyAbs(n) { return Math.round(n).toLocaleString('zh-CN'); }
+
+  function runBacktest() {
+    const key = $('key-select').value;
+    const rounds = +$('rounds-select').value;
+    const windowSize = +$('window-select').value;
+    const tickets = +$('tickets-select').value;
+
+    $('output').innerHTML = '<div class="loading">正在回测…（逐期模拟，可能需要几秒）</div>';
+
+    setTimeout(() => {
+      const t0 = performance.now();
+      let res;
+      try {
+        res = LotteryBacktest.run({
+          key,
+          draws: UI.getDraws(key),
+          rounds,
+          window: windowSize,
+          tickets,
+          strategies: ['balance', 'hot', 'cold', 'omission', 'random'],
+          seed: 20261206,
+        });
+      } catch (e) {
+        $('output').innerHTML = `<div class="notice"><span class="ic">✘</span><div>回测失败：${e.message}</div></div>`;
+        return;
+      }
+      const ms = Math.round(performance.now() - t0);
+      if (res.error) {
+        $('output').innerHTML = `<div class="notice"><span class="ic">✘</span><div>${res.error}</div></div>`;
+        return;
+      }
+      render(res, ms);
+    }, 30);
+  }
+
+  function render(res, ms) {
+    const list = res.order.map((k) => res.result[k]);
+    const baseline = res.result.random;
+    const conf = LotteryEngine.CONF[res.key];
+
+    // 按 ROI 排序（不含随机基准）
+    const ranked = list.filter((a) => a.key !== 'random').slice()
+      .sort((a, b) => b.roi - a.roi);
+    const bestKey = ranked.length ? ranked[0].key : null;
+
+    /* ---- 汇总卡片 ---- */
+    const totalCost = list.reduce((a, x) => a + x.cost, 0);
+    const cards = [
+      ['回测期数', res.rounds, '期'],
+      ['每期注数', res.tickets, '注'],
+      ['总模拟注数', list[0].tickets, '注'],
+      ['总投入', moneyAbs(totalCost), '元'],
+      ['理论净回报', money(baseline.theoreticalNet), '元'],
+      ['最优策略', bestKey ? res.result[bestKey].name : '-', ''],
+    ];
+    const cardsHtml = cards.map(([k, v, u]) =>
+      `<div class="stat"><div class="k">${k}</div><div class="v">${v}<small>${u}</small></div></div>`).join('');
+
+    /* ---- 结果表 ---- */
+    const rows = list.map((a) => {
+      const isBase = a.key === 'random';
+      const roiPct = a.roi * 100;
+      const barW = Math.min(100, roiPct);
+      const barColor = roiPct >= 100 ? '#6fe3c0' : roiPct >= 50 ? '#ffb547' : '#ff8b95';
+      const prizeChips = Object.entries(a.byPrize)
+        .sort((x, y) => y[1] - x[1])
+        .map(([p, c]) => `<span class="tag gray">${p}×${c}</span>`).join('') || '<span style="color:var(--text-mute);font-size:11px">无中奖</span>';
+
+      return `<tr class="${isBase ? 'baseline' : ''}">
+        <td class="name" style="color:${COLORS[a.key]}">${a.name}${a.key === bestKey ? ' <span class="rank1">★</span>' : ''}</td>
+        <td class="num">${moneyAbs(a.cost)}</td>
+        <td class="num ${a.prize > 0 ? 'pos' : ''}">${moneyAbs(a.prize)}</td>
+        <td class="num ${a.netProfit >= 0 ? 'pos' : 'neg'}">${money(a.netProfit)}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="bar-mini" style="flex:1"><i style="width:${barW}%;background:${barColor}"></i></div>
+            <span class="num" style="font-size:12.5px;min-width:44px;text-align:right">${roiPct.toFixed(1)}%</span>
+          </div>
+        </td>
+        <td class="num">${a.wonTickets}<span style="color:var(--text-mute);font-size:11px">/${a.tickets}</span></td>
+        <td class="num" style="font-size:12.5px">${(a.hitRate * 100).toFixed(1)}%</td>
+        <td style="font-size:12.5px;color:var(--text-dim)">${a.bestPrizeName}</td>
+      </tr>`;
+    }).join('');
+
+    /* ---- 判定结论 ---- */
+    const best = bestKey ? res.result[bestKey] : null;
+    const diff = best && baseline ? best.roi - baseline.roi : 0;
+    let verdictCls = 'verdict warn';
+    let verdictText = '';
+    if (best) {
+      const diffPct = (diff * 100).toFixed(1);
+      if (diff > 0.3) {
+        verdictText = `<b>${best.name}</b> 的 ROI 比随机基准高 ${diffPct} 个百分点。但请注意：
+          单次回测的波动很大，这个差距很可能只是运气。把回测期数从 ${res.rounds} 期拉到 500 期再看，
+          差距通常会消失 —— 这就是随机波动的典型表现。`;
+      } else if (diff < -0.3) {
+        verdictText = `<b>${best.name}</b>（表现最好的策略）的 ROI 反而比随机基准低 ${Math.abs(diffPct)} 个百分点。
+          这说明「精心选号」在数学上并不优于随手乱选 —— 完全符合独立随机事件的预期。`;
+      } else {
+        verdictText = `表现最好的 <b>${best.name}</b> 与随机基准的 ROI 差距仅 ${diffPct} 个百分点，
+          在统计上无法区分。<b>结论：这些策略和随机选号没有本质区别。</b>`;
+      }
+      verdictText += ` 所有策略的 ROI 都在 ${(Math.min(...list.map(a => a.roi)) * 100).toFixed(0)}% ~ ${(Math.max(...list.map(a => a.roi)) * 100).toFixed(0)}% 之间，接近官方返奖率。`;
+    }
+
+    /* ---- 累计盈亏曲线 ---- */
+    const chart = renderCumChart(list, res);
+
+    /* ---- 各奖级命中 ---- */
+    const prizeHtml = list.map((a) => {
+      const chips = Object.entries(a.byPrize)
+        .sort((x, y) => y[1] - x[1])
+        .map(([p, c]) => `<span class="tag ${a.key === 'random' ? 'gray' : 'warm'}">${p} × ${c}</span>`)
+        .join('') || '<span style="color:var(--text-mute);font-size:12px">无中奖记录</span>';
+      return `<div style="margin-bottom:12px">
+        <div style="font-size:13px;font-weight:700;color:${COLORS[a.key]};margin-bottom:6px">${a.name}
+          <span style="font-weight:400;color:var(--text-mute);font-size:11.5px">（${a.tickets} 注，中 ${a.wonTickets} 注）</span>
+        </div>
+        <div class="prize-chips">${chips}</div>
+      </div>`;
+    }).join('');
+
+    $('output').innerHTML = `
+      <div class="stat-grid" style="margin-bottom:18px">${cardsHtml}</div>
+
+      <section class="card" style="margin-bottom:18px">
+        <div class="card-hd">
+          <h3>策略表现对比</h3>
+          <span class="sub">${conf.name} · 近 ${res.rounds} 期 · 每期 ${res.tickets} 注 · 窗口 ${res.window} 期 · 耗时 ${ms}ms</span>
+        </div>
+        <div class="card-bd" style="overflow-x:auto">
+          <table class="bt-table">
+            <thead>
+              <tr>
+                <th>策略</th><th>投入(元)</th><th>奖金(元)</th><th>净盈亏(元)</th>
+                <th>ROI</th><th>中奖注数</th><th>命中率</th><th>最高奖级</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+        <div class="card-bd" style="padding-top:0">
+          <div class="${verdictCls}">
+            <span class="ic">📊</span>
+            <div>${verdictText}</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" style="margin-bottom:18px">
+        <div class="card-hd">
+          <h3>累计盈亏曲线</h3>
+          <span class="sub">纵轴：累计净盈亏（元）· 横轴：回测期次（由旧到新）</span>
+        </div>
+        <div class="card-bd" id="cum-chart">${chart}</div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd">
+          <h3>各策略奖级命中明细</h3>
+          <span class="sub">看看到底中小奖的频率有多高</span>
+        </div>
+        <div class="card-bd">${prizeHtml}</div>
+      </section>
+    `;
+  }
+
+  /* ---------- 累计盈亏折线图 ---------- */
+  function renderCumChart(list, res) {
+    const W = 1000, H = 300, P = { l: 62, r: 16, t: 16, b: 30 };
+    const iw = W - P.l - P.r, ih = H - P.t - P.b;
+
+    const n = list[0].cumulative.length;
+    let lo = 0, hi = 0;
+    list.forEach((a) => a.cumulative.forEach((p) => { lo = Math.min(lo, p.value); hi = Math.max(hi, p.value); }));
+    if (hi === lo) { hi = 100; lo = -100; }
+    const pad = (hi - lo) * 0.08;
+    lo -= pad; hi += pad;
+
+    const x = (i) => P.l + (n <= 1 ? iw / 2 : (i / (n - 1)) * iw);
+    const y = (v) => P.t + ih - ((v - lo) / (hi - lo)) * ih;
+
+    const grid = [0, 0.25, 0.5, 0.75, 1].map((r) => {
+      const v = lo + (hi - lo) * r;
+      const yy = y(v);
+      return `<line x1="${P.l}" y1="${yy}" x2="${W - P.r}" y2="${yy}" stroke="rgba(255,255,255,.07)"/>
+              <text x="${P.l - 8}" y="${yy + 4}" fill="#5e6b87" font-size="10" text-anchor="end">${Math.round(v)}</text>`;
+    }).join('');
+
+    const zeroY = y(0);
+    const zeroLine = `<line x1="${P.l}" y1="${zeroY}" x2="${W - P.r}" y2="${zeroY}" stroke="rgba(255,255,255,.28)" stroke-width="1" stroke-dasharray="4 3"/>`;
+
+    const lines = list.map((a) => {
+      const d = a.cumulative.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ');
+      const w = a.key === 'random' ? 1.6 : 2;
+      const dash = a.key === 'random' ? ' stroke-dasharray="6 4"' : '';
+      return `<path d="${d}" fill="none" stroke="${COLORS[a.key]}" stroke-width="${w}"${dash} stroke-linejoin="round" opacity="${a.key === 'random' ? 0.9 : 0.95}"/>`;
+    }).join('');
+
+    const xLabels = [0, Math.floor(n / 4), Math.floor(n / 2), Math.floor((3 * n) / 4), n - 1]
+      .filter((v, i, arr) => arr.indexOf(v) === i)
+      .map((i) => {
+        const iss = list[0].cumulative[i].issue;
+        return `<text x="${x(i).toFixed(1)}" y="${H - 8}" fill="#5e6b87" font-size="10" text-anchor="middle">${iss.slice(-4)}</text>`;
+      }).join('');
+
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+      ${grid}${zeroLine}${lines}${xLabels}
+    </svg>`;
+  }
+
+  $('run-btn').onclick = runBacktest;
+
+  /* ===========================================================
+   *  我的购买记录回测
+   * =========================================================== */
+  const KEYNAME = { SSQ: '双色球', DLT: '大乐透' };
+
+  function ballsHtml(key, pick) {
+    const mainCls = key === 'SSQ' ? 'red' : 'orange';
+    const m = pick.main.map((n) => `<span class="ball ${mainCls} sm">${String(n).padStart(2, '0')}</span>`).join('');
+    const s = pick.special.map((n) => `<span class="ball blue sm">${String(n).padStart(2, '0')}</span>`).join('');
+    return `<span class="balls">${m}<span class="ball-sep">+</span>${s}</span>`;
+  }
+
+  function renderMyPicks() {
+    const T = window.LotteryTrack;
+    const body = $('my-picks-body');
+    if (!T) { body.innerHTML = '<div class="loading">track.js 未加载</div>'; return; }
+
+    const key = $('my-key-select').value;
+    const data = window.LOTTERY_DATA;
+    const settled = T.settleFinalAll(data, key);
+
+    if (!settled.length) {
+      body.innerHTML = `<div class="loading">还没有「${KEYNAME[key]}」的购买记录。去 <a href="${key === 'SSQ' ? 'ssq' : 'dlt'}.html">走势页</a> 勾选号码并保存。</div>`;
+      return;
+    }
+
+    const sum = T.summarizeFinal(settled);
+    const fee = T.FEE[key] || 2;
+
+    /* 汇总卡片 */
+    const cards = [
+      ['记录期数', sum.batches, '期'],
+      ['总注数', sum.tickets, '注'],
+      ['总投入', sum.cost.toLocaleString('zh-CN'), '元'],
+      ['总奖金', sum.prize.toLocaleString('zh-CN'), '元'],
+      ['净盈亏', (sum.netProfit > 0 ? '+' : '') + Math.round(sum.netProfit).toLocaleString('zh-CN'), '元'],
+      ['命中率', (sum.hitRate * 100).toFixed(1) + '%', ''],
+    ];
+    if (sum.pendingBatches > 0) cards.push(['待开奖', sum.pendingBatches, '期']);
+    const cardsHtml = cards.map(([k, v, u]) =>
+      `<div class="stat"><div class="k">${k}</div><div class="v">${v}<small>${u}</small></div></div>`).join('');
+
+    /* 累计盈亏曲线 */
+    let chart = '';
+    if (sum.cumulative.length > 1) {
+      chart = `<div class="card" style="margin:16px 0;background:rgba(255,255,255,.02)">
+        <div class="card-hd"><h3>累计盈亏曲线</h3><span class="sub">按开奖顺序累加</span></div>
+        <div class="card-bd">${cumChart(sum.cumulative)}</div></div>`;
+    }
+
+    /* 逐期明细表 */
+    const rows = settled.map((s) => {
+      const target = s.pending
+        ? '<span style="color:var(--text-mute)">待开奖</span>'
+        : s.targetIssue;
+      const profit = s.pending ? '-' : s.totalPrize - s.cost;
+      const profitCls = !s.pending && profit > 0 ? 'pos' : (!s.pending && profit < 0 ? 'neg' : '');
+      const pickLines = s.rows.map((r, i) => {
+        const hit = r.judge ? `${r.judge.mainCount}+${r.judge.specCount}` : '-';
+        const prize = r.judge ? (r.judge.won
+          ? `<span class="tag warm">${r.judge.prize}</span>`
+          : `<span style="color:var(--text-mute);font-size:11px">未中</span>`) : '';
+        return `<div style="display:flex;align-items:center;gap:8px;padding:3px 0;flex-wrap:wrap">
+          <span style="color:var(--text-mute);font-size:11px;min-width:22px">${i + 1}</span>
+          ${ballsHtml(s.rec.key, r.pick)}
+          <span style="font-size:11px;color:var(--text-dim)">中 ${hit}</span>
+          ${prize}
+        </div>`;
+      }).join('');
+      return `<tr>
+        <td style="vertical-align:top;white-space:nowrap">${target}<div style="font-size:11px;color:var(--text-mute)">${s.draw ? s.draw.date : ''}</div></td>
+        <td style="padding:8px 6px">${pickLines}</td>
+        <td class="num">${s.cost}</td>
+        <td class="num">${s.totalPrize > 0 ? s.totalPrize.toLocaleString('zh-CN') : '0'}</td>
+        <td class="num ${profitCls}">${s.pending ? '-' : (profit > 0 ? '+' : '') + profit.toLocaleString('zh-CN')}</td>
+        <td style="text-align:center;white-space:nowrap">
+          <button class="btn ghost sm" data-delmy="${s.rec.id}" style="padding:2px 8px;font-size:11px">删除</button>
+        </td>
+      </tr>`;
+    }).join('');
+
+    /* 结论提示 */
+    let verdict = '';
+    if (sum.settledTickets > 0) {
+      const ret = sum.cost > 0 ? (sum.netProfit / sum.cost) * 100 : 0;
+      verdict = `<div class="verdict warn" style="margin-top:16px">
+        <span class="ic">📌</span>
+        <div>你已结算 <b>${sum.settledTickets}</b> 注，投入 <b>${sum.cost}</b> 元，回收 <b>${sum.prize}</b> 元，
+        净回报 <b>${ret > 0 ? '+' : ''}${ret.toFixed(1)}%</b>。
+        ${sum.bestPrize !== null ? `最高中过 <b>${T.PRIZE_TABLE[key][sum.bestPrize].name}</b>。` : ''}
+        提醒：样本越少波动越大，长期回报会向官方返奖率（约 51%）收敛，单期盈亏不能说明方法有效。</div>
+      </div>`;
+    }
+
+    body.innerHTML = `<div class="stat-grid">${cardsHtml}</div>${chart}
+      <div style="overflow-x:auto;margin-top:16px">
+        <table class="bt-table">
+          <thead><tr><th>目标期</th><th>定选号码</th><th>投入</th><th>奖金</th><th>盈亏</th><th>操作</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>${verdict}`;
+
+    body.querySelectorAll('[data-delmy]').forEach((b) => {
+      b.onclick = () => {
+        if (!confirm('确定删除这条购买记录？')) return;
+        T.removeFinal(b.dataset.delmy);
+        renderMyPicks();
+      };
+    });
+  }
+
+  function cumChart(cumulative) {
+    const W = 760, H = 260, P = { l: 56, r: 16, t: 18, b: 28 };
+    const n = cumulative.length;
+    const vals = cumulative.map((p) => p.value);
+    let min = Math.min(0, ...vals), max = Math.max(0, ...vals);
+    if (min === max) { max = min + 1; }
+    const pad = (max - min) * 0.08;
+    min -= pad; max += pad;
+    const x = (i) => P.l + (n <= 1 ? 0 : (i * (W - P.l - P.r)) / (n - 1));
+    const y = (v) => P.t + ((max - v) / (max - min)) * (H - P.t - P.b);
+    const zeroY = y(0);
+    const grid = [0, 0.25, 0.5, 0.75, 1].map((t) => {
+      const v = min + (max - min) * t;
+      return `<line x1="${P.l}" y1="${y(v).toFixed(1)}" x2="${W - P.r}" y2="${y(v).toFixed(1)}" stroke="rgba(255,255,255,.06)"/>
+        <text x="${P.l - 8}" y="${(y(v) + 3).toFixed(1)}" fill="#5e6b87" font-size="10" text-anchor="end">${Math.round(v)}</text>`;
+    }).join('');
+    const d = cumulative.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ');
+    const color = vals[vals.length - 1] >= 0 ? '#6fe3c0' : '#ff8b95';
+    const zeroLine = `<line x1="${P.l}" y1="${zeroY}" x2="${W - P.r}" y2="${zeroY}" stroke="rgba(255,255,255,.28)" stroke-width="1" stroke-dasharray="4 3"/>`;
+    const xLabels = [0, Math.floor(n / 2), n - 1]
+      .filter((v, i, a) => a.indexOf(v) === i)
+      .map((i) => `<text x="${x(i).toFixed(1)}" y="${H - 8}" fill="#5e6b87" font-size="10" text-anchor="middle">${cumulative[i].issue.slice(-4)}</text>`).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:260px;display:block">
+      ${grid}${zeroLine}<path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>${xLabels}
+    </svg>`;
+  }
+
+  function exportMyPicks() {
+    const T = window.LotteryTrack;
+    const key = $('my-key-select').value;
+    const settled = T.settleFinalAll(window.LOTTERY_DATA, key);
+    if (!settled.length) { alert('没有可导出的记录'); return; }
+    const head = ['玩法', '目标期', '开奖日期', '注序号', '号码', '命中', '奖级', '奖金', '状态'];
+    const lines = [head.join(',')];
+    settled.forEach((s) => {
+      s.rows.forEach((r, i) => {
+        const p = r.pick;
+        const nums = p.main.map((n) => String(n).padStart(2, '0')).join(' ') + ' | ' + p.special.map((n) => String(n).padStart(2, '0')).join(' ');
+        const hit = r.judge ? `${r.judge.mainCount}+${r.judge.specCount}` : '-';
+        lines.push([
+          KEYNAME[s.rec.key] || s.rec.key,
+          s.targetIssue || '待开奖',
+          s.draw ? s.draw.date : '-',
+          i + 1,
+          `"${nums}"`,
+          hit,
+          r.judge ? r.judge.prize : '-',
+          r.judge ? r.judge.amount : 0,
+          s.pending ? '待开奖' : '已开奖',
+        ].join(','));
+      });
+    });
+    const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `我的购买记录_${KEYNAME[key]}_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  if ($('my-key-select')) {
+    $('my-key-select').onchange = renderMyPicks;
+    $('my-refresh-btn').onclick = renderMyPicks;
+    $('my-export-btn').onclick = exportMyPicks;
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    UI.init();
+    document.title = '策略回测 · 走势研习社';
+    runBacktest();
+    renderMyPicks();
+  });
+})();
+</script>
+</body>
+</html>

@@ -12,6 +12,9 @@ _*.js
 Thumbs.db
 desktop.ini
 
+# 本地部署配置（含 GitHub 用户名，不上传）
+.deploy.cfg
+
 # 本地预览脚本（不需要上传）
 启动PWA预览.bat
 

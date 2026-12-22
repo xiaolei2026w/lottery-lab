@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 推荐 · 走势研习社</title>
+<link rel="stylesheet" href="assets/css/style.css?v=7954614997">
+
+</head>
+<body>
+
+<main class="wrap">
+  <div class="page-hd">
+    <div class="crumb"><a href="index.html">首页</a> / AI 推荐</div>
+    <h1>AI 推荐与战绩</h1>
+    <p class="lead">
+      每期开奖前，用本站统计引擎各出一注均衡、一注冷号，记录在案，开奖后自动结算。
+      这里如实展示<b>全部历史推荐</b>——包括没中奖的那些。
+    </p>
+  </div>
+
+  <div class="notice" style="margin-bottom:18px">
+    <span class="ic">⚠️</span>
+    <div>
+      <b>先把话说清楚：</b>这些号码的中奖概率和随手乱写<b>完全一样</b>（双色球一等奖 1/1772 万，大乐透 1/2142 万）。
+      算法不提高中奖率，唯一的作用是<b>避开大众热门组合</b>，万一中奖能少几个人分摊奖金。
+      这个页面的真正价值，是让你亲眼看到长期返奖率如何向 <b>约 51%</b> 收敛。
+    </div>
+  </div>
+
+  <!-- 累计战绩 -->
+  <section class="card" style="margin-bottom:18px">
+    <div class="card-hd">
+      <h3>累计战绩</h3>
+      <span class="sub" id="gen-time"></span>
+    </div>
+    <div class="card-bd">
+      <div class="stat-grid" id="overall"></div>
+      <div class="bar-cmp" id="ret-bar"></div>
+    </div>
+  </section>
+
+  <!-- 推荐列表 -->
+  <div id="list"></div>
+
+  <div class="notice" style="margin-top:20px">
+    <span class="ic">📌</span>
+    <div>
+      奖金按<b>固定参考值</b>计算（一等奖等浮动奖按常见水平估算，实际以官方公告为准）。
+      彩票每期独立随机，历史战绩不代表未来表现。<b>请理性购彩，未满 18 周岁不得购买彩票。</b>
+    </div>
+  </div>
+</main>
+
+<script src="assets/js/data.js?v=7954614997"></script>
+<script src="assets/js/engine.js?v=7954614997"></script>
+<script src="assets/js/track.js?v=7954614997"></script>
+<script src="assets/js/reco-data.js?v=7354399054"></script>
+<script src="assets/js/reco-ui.js?v=7354399054"></script>
+<script src="assets/js/common.js?v=7954614997"></script>
+<script>
+(function () {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const RECO = window.RECO_DATA || { records: [] };
+
+  const settled = RecoUI.settleAll(RECO);
+  const sum = RecoUI.summarize(settled);
+
+  $('overall').innerHTML = RecoUI.overallHtml(sum);
+  $('ret-bar').innerHTML = RecoUI.retBarHtml(sum);
+  $('list').innerHTML = RecoUI.listHtml(settled);
+
+  if (RECO.generatedAt) {
+    $('gen-time').textContent = '更新于 ' + new Date(RECO.generatedAt).toLocaleString('zh-CN');
+  }
+
+  UI.init();
+})();
+</script>
+</body>
+</html>

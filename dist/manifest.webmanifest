@@ -1,0 +1,57 @@
+{
+  "id": "./mobile.html",
+  "name": "走势研习社 · 彩票统计工具",
+  "short_name": "走势研习社",
+  "description": "双色球与大乐透历史开奖统计：频次、遗漏、和值、区间分布，加权选号、组合覆盖设计、策略回测与 AI 推荐战绩。纯统计工具，不销售彩票，不承诺中奖。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./mobile.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#070b16",
+  "theme_color": "#070b16",
+  "categories": ["utilities", "education", "finance"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "双色球走势",
+      "short_name": "双色球",
+      "url": "./mobile.html#ssq",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "AI 推荐战绩",
+      "short_name": "推荐",
+      "url": "./mobile.html#reco",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

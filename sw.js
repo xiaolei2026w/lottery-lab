@@ -9,7 +9,7 @@
  *  缓存版本由 tools/build_mobile.js 自动改写 SW_VERSION，
  *  每次重新打包后旧缓存会被清理。
  * ===================================================== */
-const SW_VERSION = '7358445770';
+const SW_VERSION = '7957377249';
 const CACHE = 'lottery-lab-' + SW_VERSION;
 
 const APP_SHELL = './mobile.html';

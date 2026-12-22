@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大乐透走势分析 · 走势研习社</title>
+<link rel="stylesheet" href="assets/css/style.css?v=7954614997">
+<style>
+  .latest-card { padding: 22px; display: flex; align-items: center; justify-content: space-between; gap: 22px; flex-wrap: wrap; }
+  .latest-card .l { display: flex; flex-direction: column; gap: 10px; }
+  .latest-card .cap { font-size: 12px; color: var(--text-mute); letter-spacing: .5px; }
+  .latest-card .meta { font-size: 13px; color: var(--text-dim); }
+  .latest-card .r { font-size: 12.5px; color: var(--text-mute); text-align: right; }
+  .latest-card .r b { color: var(--gold); font-weight: 700; }
+
+  .res-row {
+    display: grid; grid-template-columns: 22px 34px 1fr auto;
+    align-items: center; gap: 12px;
+    padding: 11px 0; border-bottom: 1px dashed var(--line);
+  }
+  .res-pick { display: flex; align-items: center; justify-content: center; }
+  .res-pick input { width: 15px; height: 15px; accent-color: #a86cff; cursor: pointer; }
+  .res-row:last-child { border-bottom: none; }
+  .res-idx {
+    font-size: 11px; color: var(--text-mute); font-variant-numeric: tabular-nums;
+    border: 1px solid var(--line); border-radius: 6px; text-align: center; padding: 2px 0;
+  }
+  .res-score { text-align: right; }
+
+  .ctrl { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; align-items: end; }
+  .ctrl .actions { display: flex; gap: 9px; }
+
+  .heat-legend { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--text-mute); }
+  .heat-legend .scale { display: flex; height: 8px; width: 84px; border-radius: 99px; overflow: hidden; }
+  .heat-legend .scale i { flex: 1; }
+</style>
+</head>
+<body>
+
+<main class="wrap">
+  <div class="page-hd">
+    <div class="crumb"><a href="index.html">首页</a> / 大乐透</div>
+    <h1 id="page-title">大乐透走势分析</h1>
+    <p class="lead" id="page-lead"></p>
+  </div>
+
+  <section class="card latest-card" style="margin-bottom:18px">
+    <div class="l">
+      <span class="cap">最新开奖</span>
+      <div class="balls" id="latest-balls"></div>
+      <span class="meta" id="latest-meta"></span>
+    </div>
+    <div class="r" id="latest-repeat"></div>
+  </section>
+
+  <div class="stat-grid" id="stat-grid" style="margin-bottom:18px"></div>
+
+  <section class="card" style="margin-bottom:18px">
+    <div class="card-hd">
+      <h3>加权选号器</h3>
+      <span class="sub">加权不放回抽样 + 形态校验，结果可复现</span>
+    </div>
+    <div class="card-bd">
+      <div class="ctrl" style="margin-bottom:16px">
+        <div class="field">
+          <label>统计窗口</label>
+          <select id="win-select"></select>
+        </div>
+        <div class="field">
+          <label>选号策略</label>
+          <select id="strategy-select"></select>
+        </div>
+        <div class="field">
+          <label>注数</label>
+          <select id="count-select"></select>
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <div class="actions">
+            <button class="btn primary" id="gen-btn">生成号码</button>
+            <button class="btn ghost" id="copy-btn">复制</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:12.5px;color:var(--text-mute);margin-bottom:14px" id="strategy-desc"></div>
+      <div id="result-list"></div>
+
+      <div id="final-bar" style="display:none;margin-top:14px;padding:12px 14px;background:rgba(168,108,255,.07);border:1px solid rgba(168,108,255,.22);border-radius:10px">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <div style="flex:1;min-width:180px;font-size:12.5px;color:var(--text-dim)">
+            勾选真正要买的注，保存后进入「我的购买记录」，可用它做回测。<br>
+            当前已选 <b id="final-count" style="color:#a86cff">0</b> 注
+          </div>
+          <button class="btn primary" id="final-save-btn" disabled>定选并保存本期</button>
+        </div>
+        <div id="final-msg" style="display:none;margin-top:9px;font-size:12.5px;color:#2fd6a3"></div>
+      </div>
+
+      <div id="track-hint" style="display:none;margin-top:12px;font-size:12.5px;color:var(--text-mute);background:rgba(47,214,163,.08);border:1px solid rgba(47,214,163,.22);border-radius:9px;padding:9px 12px"></div>
+
+      <div class="notice" style="margin-top:16px">
+        <span class="ic">⚠️</span>
+        <div>「贴合度」只表示所选号码在统计权重下的相对得分，<b>不代表中奖概率</b>。每期开奖独立随机，请勿据此投注。</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid g2" style="margin-bottom:18px">
+    <section class="card">
+      <div class="card-hd">
+        <h3>前区出现频次热力图</h3>
+        <div class="heat-legend">
+          <span>少</span>
+          <span class="scale">
+            <i style="background:rgba(255,122,47,.08)"></i>
+            <i style="background:rgba(255,122,47,.24)"></i>
+            <i style="background:rgba(255,122,47,.42)"></i>
+            <i style="background:rgba(255,122,47,.62)"></i>
+            <i style="background:rgba(255,122,47,.82)"></i>
+          </span>
+          <span>多</span>
+        </div>
+      </div>
+      <div class="card-bd"><div class="heat" id="heat-main"></div></div>
+    </section>
+    <section class="card">
+      <div class="card-hd">
+        <h3>后区出现频次热力图</h3>
+        <span class="sub">12 个号码</span>
+      </div>
+      <div class="card-bd"><div class="heat" id="heat-special"></div></div>
+    </section>
+  </div>
+
+  <div class="grid g3" style="margin-bottom:18px">
+    <section class="card">
+      <div class="card-hd"><h3>热号 TOP 8</h3><span class="sub">前区</span></div>
+      <div class="card-bd" id="hot-list"></div>
+    </section>
+    <section class="card">
+      <div class="card-hd"><h3>冷号 TOP 8</h3><span class="sub">前区</span></div>
+      <div class="card-bd" id="cold-list"></div>
+    </section>
+    <section class="card">
+      <div class="card-hd"><h3>遗漏 TOP 10</h3><span class="sub">前区</span></div>
+      <div class="card-bd" id="omit-list"></div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-bottom:18px">
+    <div class="card-hd">
+      <h3>前区和值走势</h3>
+      <span class="sub">虚线为窗口均值</span>
+    </div>
+    <div class="card-bd"><div id="sum-chart"></div></div>
+  </section>
+
+  <div class="grid g3" style="margin-bottom:18px">
+    <section class="card">
+      <div class="card-hd"><h3>三区分布</h3><span class="sub">1-12 / 13-24 / 25-35</span></div>
+      <div class="card-bd" id="zone-list"></div>
+    </section>
+    <section class="card">
+      <div class="card-hd"><h3>奇偶 · 大小</h3><span class="sub">1-17 小 / 18-35 大</span></div>
+      <div class="card-bd" id="oe-list"></div>
+    </section>
+    <section class="card">
+      <div class="card-hd"><h3>每期奇偶比分布</h3><span class="sub">奇:偶</span></div>
+      <div class="card-bd" id="ratio-list"></div>
+    </section>
+  </div>
+
+  <!-- 扩充维度 -->
+  <div class="stat-grid" id="extra-stats" style="margin-bottom:18px"></div>
+
+  <div class="grid g3" style="margin-bottom:18px">
+    <section class="card">
+      <div class="card-hd"><h3>尾数分布</h3><span class="sub">0-9 尾</span></div>
+      <div class="card-bd" id="tail-list"></div>
+    </section>
+    <section class="card">
+      <div class="card-hd"><h3>连号长度分布</h3><span class="sub">每期最长连号</span></div>
+      <div class="card-bd" id="consec-list"></div>
+    </section>
+    <section class="card">
+      <div class="card-hd"><h3>区间比分布</h3><span class="sub">三区比例</span></div>
+      <div class="card-bd" id="zr-list"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-hd">
+      <h3>近期开奖</h3>
+      <a class="btn sm" href="history.html">查看全部</a>
+    </div>
+    <div class="card-bd" style="overflow-x:auto;padding-top:6px">
+      <table>
+        <thead>
+          <tr><th>期号</th><th>开奖日期</th><th>开奖号码</th><th>和值</th><th>奇:偶</th></tr>
+        </thead>
+        <tbody id="recent-body"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>window.LOTTERY_KEY = 'DLT';</script>
+<script src="assets/js/data.js?v=7954614997"></script>
+<script src="assets/js/engine.js?v=7954614997"></script>
+<script src="assets/js/track.js?v=7954614997"></script>
+<script src="assets/js/common.js?v=7954614997"></script>
+<script src="assets/js/analysis.js?v=7954614997"></script>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>回测记录 · 走势研习社</title>
+<link rel="stylesheet" href="assets/css/style.css?v=7954614997">
+<style>
+  .rec-batch { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 14px; overflow: hidden; }
+  .rec-hd {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 12px 16px; background: rgba(255,255,255,.03);
+    border-bottom: 1px solid var(--line); font-size: 13px;
+  }
+  .rec-hd .k { font-weight: 700; }
+  .rec-hd .sp { flex: 1; }
+  .rec-hd .meta { color: var(--text-mute); font-size: 12px; }
+  .rec-bd { padding: 6px 16px 10px; }
+  .rec-line {
+    display: grid; grid-template-columns: 30px 1fr auto; gap: 12px;
+    align-items: center; padding: 9px 0; border-bottom: 1px dashed var(--line);
+  }
+  .rec-line:last-child { border-bottom: none; }
+  .rec-line .idx { font-size: 11px; color: var(--text-mute); text-align: center;
+    border: 1px solid var(--line); border-radius: 6px; padding: 2px 0; font-variant-numeric: tabular-nums; }
+  .rec-line .res { text-align: right; font-size: 12px; color: var(--text-mute); white-space: nowrap; }
+  .rec-line .res .win { color: #6fe3c0; font-weight: 700; }
+  .ball.hit { box-shadow: 0 0 0 2px #ffd76a, 0 6px 16px rgba(255,215,106,.45); }
+  .rec-empty { text-align: center; padding: 60px 20px; color: var(--text-mute); }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .prize-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  #summary { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 900px) { #summary { grid-template-columns: repeat(2, 1fr); } }
+  #summary .stat .v { font-size: 21px; white-space: nowrap; }
+  #summary .stat .v.pos { color: #6fe3c0; }
+  #summary .stat .v.neg { color: #ff8b95; }
+</style>
+</head>
+<body>
+
+<main class="wrap">
+  <div class="page-hd">
+    <div class="crumb"><a href="index.html">首页</a> / 回测记录</div>
+    <h1>回测记录</h1>
+    <p class="lead">
+      每次在走势页生成号码，都会自动记录在这里。开奖数据更新后，系统按官方奖级规则自动比对命中情况，
+      长期统计命中率与投入产出。数据只存在您本机浏览器，不会上传任何服务器。
+    </p>
+  </div>
+
+  <!-- 汇总 -->
+  <div class="stat-grid" id="summary" style="margin-bottom:18px"></div>
+
+  <!-- 操作 -->
+  <div class="toolbar">
+    <button class="btn ghost sm" id="refresh-btn">重新校验</button>
+    <button class="btn ghost sm" id="export-btn">导出 CSV</button>
+    <button class="btn ghost sm" id="clear-btn">清空记录</button>
+    <span style="font-size:12px;color:var(--text-mute);align-self:center" id="tip"></span>
+  </div>
+
+  <!-- 记录列表 -->
+  <div id="list"></div>
+
+  <div class="notice" style="margin-top:20px">
+    <span class="ic">⚠️</span>
+    <div>
+      「命中」按<b>官方奖级规则</b>判定，奖金为<b>固定参考值</b>（一等奖等浮动奖按常见水平估算，实际以官方公告为准）。
+      本页只是让您<b>看清自己选号的历史表现</b>，不代表未来能中奖。彩票每期独立随机，请理性购彩。
+    </div>
+  </div>
+</main>
+
+<script src="assets/js/data.js?v=7954614997"></script>
+<script src="assets/js/engine.js?v=7954614997"></script>
+<script src="assets/js/track.js?v=7954614997"></script>
+<script src="assets/js/common.js?v=7954614997"></script>
+<script>
+(function () {
+  'use strict';
+
+  const T = window.LotteryTrack;
+  const E = window.LotteryEngine;
+  const $ = (id) => document.getElementById(id);
+  const STRATEGY_NAME = {};
+  Object.entries(E.STRATEGIES).forEach(([k, v]) => { STRATEGY_NAME[k] = v.name; });
+
+  const KEYNAME = { SSQ: '双色球', DLT: '大乐透' };
+
+  function settledAll() {
+    const data = window.LOTTERY_DATA || { SSQ: [], DLT: [] };
+    return T.loadAll().map((rec) => T.settle(rec, data));
+  }
+
+  function fmtMoney(n) {
+    const v = Math.round(n);
+    return v.toLocaleString('zh-CN');
+  }
+
+  function renderSummary(list) {
+    const s = T.summarize(list);
+    const netCls = s.netProfit > 0 ? 'pos' : s.netProfit < 0 ? 'neg' : '';
+    const netTxt = (s.netProfit > 0 ? '+' : '') + fmtMoney(s.netProfit);
+    const items = [
+      ['记录批次', s.batches, '批', ''],
+      ['总注数', s.tickets, '注', ''],
+      ['已开奖', s.settledTickets, '注', ''],
+      ['中奖注数', s.wonTickets, '注', ''],
+      ['命中率', (s.hitRate * 100).toFixed(1), '%', ''],
+      ['累计投入', fmtMoney(s.cost), '元', ''],
+      ['累计奖金', fmtMoney(s.prize), '元', s.prize > 0 ? 'pos' : ''],
+      ['盈亏', netTxt, '元', netCls],
+    ];
+    $('summary').innerHTML = items
+      .map(([k, v, u, cls]) => `<div class="stat"><div class="k">${k}</div><div class="v ${cls}">${v}<small>${u}</small></div></div>`)
+      .join('');
+
+    if (s.pendingBatches > 0) {
+      $('tip').textContent = `${s.pendingBatches} 批待开奖（共 ${s.pendingTickets} 注）`;
+    } else if (s.batches > 0) {
+      $('tip').textContent = '全部已开奖';
+    } else {
+      $('tip').textContent = '';
+    }
+  }
+
+  function ballsWithHits(nums, cls, hits) {
+    const set = new Set(hits || []);
+    return nums
+      .map((n) => `<span class="ball ${cls} sm${set.has(n) ? ' hit' : ''}">${T.pad2(n)}</span>`)
+      .join('');
+  }
+
+  function renderList(list) {
+    if (!list.length) {
+      $('list').innerHTML = `
+        <div class="card"><div class="rec-empty">
+          <div style="font-size:38px;margin-bottom:12px">📋</div>
+          <div style="font-size:15px;color:var(--text-dim);margin-bottom:8px">还没有记录</div>
+          <div style="font-size:13px">去 <a href="ssq.html">双色球</a> 或 <a href="dlt.html">大乐透</a> 页面点「生成号码」，就会自动记录在这里</div>
+        </div></div>`;
+      return;
+    }
+
+    $('list').innerHTML = list
+      .map((s) => {
+        const rec = s.rec;
+        const isSSQ = rec.key === 'SSQ';
+        const mainCls = isSSQ ? 'red' : 'orange';
+
+        const statusTag = s.pending
+          ? `<span class="tag warm">待开奖</span>`
+          : s.wonCount > 0
+            ? `<span class="tag green">中 ${s.wonCount} 注</span>`
+            : `<span class="tag gray">未中奖</span>`;
+
+        const lines = s.rows
+          .map((r, i) => {
+            const j = r.judge;
+            let resHtml = '<span style="color:var(--text-mute)">待开奖</span>';
+            if (j) {
+              const hitTxt = `${j.mainCount}+${j.specCount}`;
+              resHtml = j.won
+                ? `<span class="win">${j.prize}</span> · ${hitTxt} · ${j.amount} 元`
+                : `<span>未中奖</span> · ${hitTxt}`;
+            }
+            return `<div class="rec-line">
+              <div class="idx">${String(i + 1).padStart(2, '0')}</div>
+              <div class="balls">
+                ${ballsWithHits(r.pick.main, mainCls, j ? j.mainHit : [])}
+                <span class="ball-sep">+</span>
+                ${ballsWithHits(r.pick.special, 'blue', j ? j.specHit : [])}
+              </div>
+              <div class="res">${resHtml}</div>
+            </div>`;
+          })
+          .join('');
+
+        const time = new Date(rec.createdAt).toLocaleString('zh-CN', {
+          month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+        });
+
+        return `<div class="rec-batch">
+          <div class="rec-hd">
+            <span class="k">${KEYNAME[rec.key] || rec.key}</span>
+            ${statusTag}
+            <span class="meta">
+              ${s.pending ? '目标期号 待开奖' : '第 ' + s.targetIssue + ' 期'}
+              · ${STRATEGY_NAME[rec.strategy] || rec.strategy}
+              · 近 ${rec.window} 期
+              · ${rec.picks.length} 注
+              · ${time}
+            </span>
+            <span class="sp"></span>
+            <span class="meta">
+              投入 ${s.cost} 元${s.pending ? '' : ' · 中奖 ' + s.totalPrize + ' 元'}
+            </span>
+            <button class="btn ghost sm" data-del="${rec.id}">删除</button>
+          </div>
+          <div class="rec-bd">${lines}</div>
+        </div>`;
+      })
+      .join('');
+
+    $('list').querySelectorAll('[data-del]').forEach((b) => {
+      b.onclick = () => {
+        if (!confirm('确定删除这条记录？')) return;
+        T.removeBatch(b.dataset.del);
+        refresh();
+      };
+    });
+  }
+
+  function refresh() {
+    const list = settledAll();
+    renderSummary(list);
+    renderList(list);
+  }
+
+  $('refresh-btn').onclick = () => {
+    refresh();
+    const b = $('refresh-btn');
+    const old = b.textContent;
+    b.textContent = '✓ 已校验';
+    setTimeout(() => (b.textContent = old), 1400);
+  };
+
+  $('export-btn').onclick = () => {
+    const list = settledAll();
+    if (!list.length) { alert('还没有记录可导出'); return; }
+    const csv = '\uFEFF' + T.toCSV(list);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `回测记录_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  };
+
+  $('clear-btn').onclick = () => {
+    const n = T.loadAll().length;
+    if (!n) { alert('没有记录'); return; }
+    if (!confirm(`确定清空全部 ${n} 批记录？此操作不可恢复。`)) return;
+    T.clearAll();
+    refresh();
+  };
+
+  UI.init();
+  refresh();
+})();
+</script>
+</body>
+</html>

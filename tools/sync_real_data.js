@@ -183,6 +183,14 @@ function bumpAssetVersion() {
   } catch (e) {
     console.log('  ⚠ 推荐数据刷新跳过：' + e.message);
   }
+
+  // 顺带重新打包手机版（mobile.html），避免桌面数据更新了、手机版还停在旧数据
+  try {
+    const mobileGen = path.join(__dirname, 'build_mobile.js');
+    if (fs.existsSync(mobileGen)) require('child_process').execFileSync(process.execPath, [mobileGen], { stdio: 'inherit' });
+  } catch (e) {
+    console.log('  ⚠ 手机版重打包跳过：' + e.message);
+  }
 }
 
 main();

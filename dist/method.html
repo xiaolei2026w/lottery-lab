@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>算法说明 · 走势研习社</title>
+<link rel="stylesheet" href="assets/css/style.css?v=7954614997">
+<style>
+  .doc { max-width: 860px; }
+  .doc h2 { font-size: 20px; margin: 40px 0 14px; padding-top: 6px; }
+  .doc h2:first-child { margin-top: 0; }
+  .doc h3 { font-size: 15.5px; margin: 24px 0 8px; color: var(--text); }
+  .doc p { color: var(--text-dim); font-size: 14.5px; margin: 10px 0; }
+  .doc ul.bul { list-style: none; padding-left: 0; }
+  .doc ul.bul li {
+    position: relative; padding-left: 18px; color: var(--text-dim);
+    font-size: 14.5px; margin: 8px 0;
+  }
+  .doc ul.bul li::before {
+    content: ""; position: absolute; left: 4px; top: 10px;
+    width: 5px; height: 5px; border-radius: 50%; background: var(--red);
+  }
+  .formula {
+    font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    font-size: 13.5px; line-height: 1.9;
+    background: rgba(0,0,0,.34); border: 1px solid var(--line);
+    border-left: 3px solid var(--red);
+    border-radius: 10px; padding: 14px 18px; margin: 14px 0;
+    overflow-x: auto; color: #cfd8ea;
+  }
+  .formula .cm { color: var(--text-mute); }
+  .kv { display: grid; grid-template-columns: 150px 1fr; gap: 10px 18px; margin: 14px 0; font-size: 14px; }
+  .kv dt { color: var(--text-mute); }
+  .kv dd { margin: 0; color: var(--text); }
+  .note-box {
+    border-radius: 12px; padding: 14px 18px; margin: 18px 0;
+    background: rgba(61,139,255,.07); border: 1px solid rgba(61,139,255,.24);
+    font-size: 13.5px; color: #b9d0f5;
+  }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 8px; }
+  .toc a {
+    font-size: 12.5px; padding: 5px 12px; border-radius: 99px;
+    border: 1px solid var(--line); color: var(--text-dim); background: rgba(255,255,255,.03);
+  }
+  .toc a:hover { color: #fff; border-color: var(--line-strong); }
+</style>
+</head>
+<body>
+
+<main class="wrap">
+  <div class="page-hd">
+    <div class="crumb"><a href="index.html">首页</a> / 算法说明</div>
+    <h1>算法说明</h1>
+    <p class="lead">本站全部统计口径与选号权重都在这里公开，你可以照着复算，也可以自行修改参数。</p>
+  </div>
+
+  <div class="doc">
+    <div class="toc">
+      <a href="#m1">1 数据与口径</a>
+      <a href="#m2">2 频次与冷热</a>
+      <a href="#m3">3 遗漏</a>
+      <a href="#m4">4 形态指标</a>
+      <a href="#m5">5 选号权重</a>
+      <a href="#m6">6 抽样与校验</a>
+      <a href="#m7">7 扩充维度</a>
+      <a href="#m8">8 冷门度评分</a>
+      <a href="#m9">9 组合覆盖设计</a>
+      <a href="#m10">10 前向回测</a>
+      <a href="#m11">11 可复现性</a>
+      <a href="#m12">12 边界与免责</a>
+    </div>
+
+    <h2 id="m1">1 数据与统计口径</h2>
+    <p>
+      页面读取 <code class="mono">assets/js/data.js</code> 中的两个数组：<code class="mono">SSQ</code> 与
+      <code class="mono">DLT</code>，每项包含期号 <code class="mono">issue</code>、开奖日期
+      <code class="mono">date</code> 与号码。数组按时间倒序排列，索引 0 为最新一期。
+    </p>
+    <div class="kv">
+      <dt>双色球 SSQ</dt><dd>红球 6 个（1–33），蓝球 1 个（1–16）</dd>
+      <dt>大乐透 DLT</dt><dd>前区 5 个（1–35），后区 2 个（1–12）</dd>
+      <dt>统计窗口</dt><dd>默认取最近 30 期，可切换 10 / 20 / 30 / 50 / 全部</dd>
+      <dt>主号池</dt><dd>双色球红球、大乐透前区（下文统一称「主号」）</dd>
+      <dt>副号池</dt><dd>双色球蓝球、大乐透后区（下文统一称「副号」）</dd>
+    </div>
+
+    <h2 id="m2">2 频次统计与冷热划分</h2>
+    <p>对窗口内每一期的主号做计数，得到号码 <code class="mono">n</code> 的出现次数 <code class="mono">c(n)</code>。</p>
+    <div class="formula">
+<span class="cm">// 窗口内每个号码的平均出现次数</span>
+avg = Σ c(n) / N        <span class="cm">// N = 号码上限（红球 33 / 前区 35）</span>
+
+<span class="cm">// 冷热分档</span>
+c(n) ≥ 1.25 × avg  →  热号 (hot)
+c(n) ≤ 0.75 × avg  →  冷号 (cold)
+其余               →  温号 (warm)
+    </div>
+    <p>热力图上的颜色深浅由 <code class="mono">c(n) / max(c)</code> 线性映射，越深代表窗口内出现越多。</p>
+
+    <h2 id="m3">3 遗漏值</h2>
+    <p>
+      号码 <code class="mono">n</code> 的遗漏值定义为「距离最近一次出现已经过了多少期」。
+      由于数据按时间倒序，从索引 0 向后扫描，第一次命中该号码的位置 <code class="mono">i</code> 即为遗漏值。
+    </p>
+    <div class="formula">
+omission(n) = min{ i | 号码 n 出现在第 i 期 }   <span class="cm">// i 从 0 开始</span>
+若窗口内从未出现 → omission(n) = 窗口期数
+    </div>
+    <p>例如遗漏 0 表示上一期刚开出，遗漏 12 表示已连续 12 期未出现。平均遗漏 = 窗口期数 ÷ 出现次数。</p>
+
+    <h2 id="m4">4 形态指标</h2>
+    <h3>和值</h3>
+    <p>每期主号之和，给出均值、标准差、最大最小值。理论均值 = (上限 + 1) ÷ 2 × 主号个数。</p>
+    <div class="formula">
+双色球理论均值 = (33 + 1) / 2 × 6 = 102
+大乐透理论均值 = (35 + 1) / 2 × 5 = 90
+    </div>
+
+    <h3>奇偶比 / 大小比</h3>
+    <p>
+      奇数个数 : 偶数个数；大小以中线划分（双色球 1–16 小 / 17–33 大，大乐透 1–17 小 / 18–35 大）。
+      同时统计「每期奇偶比」的分布，例如 4:2 在窗口内出现过多少期。
+    </p>
+
+    <h3>三区分布</h3>
+    <p>把号池三等分，统计各区间号码的累计出现占比，用于判断号码是否过度集中。</p>
+    <div class="formula">
+双色球：1–11 / 12–22 / 23–33
+大乐透：1–12 / 13–24 / 25–35
+    </div>
+
+    <h3>连号</h3>
+    <p>若某期主号排序后存在相邻两个号码差值为 1，则记该期为「含连号」，给出窗口内出现期数。</p>
+
+    <h2 id="m5">5 选号权重</h2>
+    <p>
+      对每个号码构造一个得分 <code class="mono">score(n)</code>，由归一化频次 <code class="mono">f</code>
+      与归一化遗漏 <code class="mono">o</code> 加权得到。四种策略对应四组权重：
+    </p>
+    <div class="formula">
+f = c(n) / max(c)              <span class="cm">// 频次归一化，0~1</span>
+o = omission(n) / max(omission) <span class="cm">// 遗漏归一化，0~1</span>
+
+score(n) = w_freq × f + w_omit × o + w_flat × 0.5
+
+策略             w_freq   w_omit   w_flat   说明
+均衡 balance      0.40     0.35     0.25    冷热与遗漏兼顾
+热号 hot          0.75     0.15     0.10    追随近期高频
+冷号 cold        -0.60     0.30     0.10    反向使用频次，偏向冷号
+遗漏 omission     0.20     0.70     0.10    遗漏期数为主权重
+    </div>
+    <p>
+      冷号策略中 <code class="mono">w_freq</code> 取负值，并在结果上加 0.6 的偏置保证得分为正；
+      得分最终还会乘以 <code class="mono">0.8 ~ 1.2</code> 的随机扰动，避免每次生成完全相同的组合。
+    </p>
+
+    <h2 id="m6">6 加权抽样与形态校验</h2>
+    <p>得分被当作「权重」，用加权不放回抽样逐个抽出号码，保证一注内不重复。</p>
+    <div class="formula">
+<span class="cm">// 加权不放回抽样（轮盘赌）</span>
+total = Σ score(候选)
+r = random() × total
+从第一个候选开始累减 score，第一次 r ≤ 0 时抽中该号码
+抽中后从候选池移除，重复 k 次（k = 主号个数）
+    </div>
+    <p>抽满一注后进行形态校验，任一条不通过就重新抽样（最多 300 次）：</p>
+    <ul class="bul">
+      <li>和值须落在 <code class="mono">均值 ± 1.3 × 标准差</code> 区间内</li>
+      <li>奇数与偶数个数之差不超过 2</li>
+      <li>号码至少分布在两个不同的区间，不能全部挤在一个区</li>
+    </ul>
+    <p>
+      副号（蓝球 / 后区）不做形态校验，直接按权重抽样。
+      页面上的「贴合度」= 所选号码的平均得分 ÷ 候选最大得分，映射到 45–99 的展示区间，
+      <b>仅用于比较不同注之间的相对权重，与中奖概率无关</b>。
+    </p>
+
+    <h2 id="m7">7 扩充统计维度</h2>
+
+    <h3>AC 值（算术复杂度）</h3>
+    <p>
+      统计一注号码所有两两差值的<b>不同个数</b>，减去 (k−1)。它衡量号码的离散程度：
+      值越大说明号码越分散、越不像等差数列。
+    </p>
+    <div class="formula">
+AC = |{ a<sub>j</sub> − a<sub>i</sub> | i < j }| − (k − 1)
+
+双色球 k=6：理论最大 = 15 − 5 = 10
+大乐透 k=5：理论最大 = 10 − 4 = 6
+    </div>
+    <p>
+      实测（双色球近 100 期）：平均 AC ≈ 7.5，最高 10，最低 4。
+      如果一注的 AC 值很低（如 2、3），说明它接近等差数列或连号，历史上出现概率偏低。
+    </p>
+
+    <h3>跨度</h3>
+    <p>跨度 = 最大号 − 最小号。实测双色球平均跨度约 24，标准差约 4.4。</p>
+
+    <h3>重号率</h3>
+    <p>与上一期重复的号码个数。实测双色球近 100 期：平均 1.2 个，<b>79.8%</b> 的期数至少有一个重号，仅 20.2% 完全无重号。</p>
+
+    <h3>尾数分布 / 连号长度 / 区间比</h3>
+    <ul class="bul">
+      <li><b>尾数分布</b>：号码个位数（0–9）各出现多少次，用于发现某些尾数被偏好或冷落</li>
+      <li><b>连号长度</b>：每期最长连号是几连（无连号 / 2 连 / 3 连…）</li>
+      <li><b>区间比</b>：主号在三区中的分布比例，如 2:2:2、3:2:1</li>
+    </ul>
+
+    <h2 id="m8">8 冷门度评分（热门号码规避）</h2>
+    <p>
+      这是唯一能真正提高<b>期望回报</b>的思路。机制不是提高中奖概率，而是避免和其他人选中同一组号：
+      很多人用生日号、幸运数字选号，一旦开出这些组合，中奖人数暴增，奖金被摊薄。
+      选冷门号码 → 中奖概率不变，但中奖时分到的钱更多。
+    </p>
+    <div class="formula">
+<span class="cm">// 号码偏好权重（启发式估计）</span>
+1–12   （月份）      +3.0
+13–31  （日期）      +1.8
+32–35  （超出日期）  +0.15
+6/8/9/18/28（幸运）  +1.4
+4/13/14/24（避讳）   −0.9
+
+<span class="cm">// 一注的热门度（0~100，越高越容易撞车）</span>
++ 平均号码权重 × 45
++ 全部落在 1–31（生日号范围）      +16
++ 全部落在 1–12（月份范围）        +12
++ 多处连号 +10 / 单处连号 +4
++ 整注为等差数列                   +12
++ 3 个以上同尾数 +10 / 2 个 +3
++ 全部集中在一个区间                +8
++ 副号热门度 × 10
+    </div>
+    <p>
+      标签分档：<code class="mono"><25 冷门</code>、<code class="mono">25–45 一般</code>、
+      <code class="mono">45–65 偏热门</code>、<code class="mono">≥65 易撞车</code>。
+      随机 1000 注的平均热门度约 <b>53.7</b>，可作为基准参照。
+    </p>
+
+    <h2 id="m9">9 组合覆盖设计（缩水）</h2>
+    <p>
+      这是本站唯一有严肃数学基础的选号优化，本质是组合数学中的 <b>covering design C(v, k, t)</b>：
+    </p>
+    <div class="formula">
+<span class="cm">// 问题定义</span>
+给定 v 个号码，每注取 k 个，求最少的注数集合，
+使得：号码池中任意 t 个号码组成的子集，
+      都至少被某一注完整包含。
+
+<span class="cm">// 形式化</span>
+对 ∀ S ⊆ Pool, |S| = t，∃ 注 T ∈ Tickets 使得 S ⊆ T
+目标：minimize |Tickets|
+    </div>
+    <p>
+      精确最优解是 <b>NP-hard</b>，本站用<b>贪心集合覆盖</b>近似求解：
+      每一轮选择「能新覆盖最多未覆盖 t 元子集」的那一注，直到全部覆盖。
+    </p>
+    <div class="formula">
+<span class="cm">// 贪心算法</span>
+1. 枚举所有 C(v,t) 个目标子集，标记为未覆盖
+2. 枚举所有 C(v,k) 个候选注，预计算每注能覆盖哪些目标
+3. 循环：
+     a. 找出「新增覆盖数最大」的候选注
+     b. 加入方案，标记其覆盖的目标为已覆盖
+     c. 若无新增覆盖则结束
+4. 输出方案 + 逐项校验
+    </div>
+    <p>
+      实测（号码池 10 个，双色球 k=6）：t=3 → 10 注，t=4 → 23 注，t=5 → 56 注（全包需 210 注）。
+      每次生成都会重新校验全部 t 元子集，结果标注「✔ 已逐项校验」或「✘ 未完全覆盖」。
+    </p>
+    <div class="note-box">
+      <b>它不做什么：</b>覆盖设计<b>不提高中奖概率</b>，也<b>不能保证</b>开奖号码会落在你的号码池里
+      —— 这才是真正的概率瓶颈。它只保证：<b>如果</b>池子里出现了 t 个，你至少中这 t 个。
+    </div>
+
+    <h2 id="m10">10 前向回测</h2>
+    <p>
+      回测的<b>关键纪律</b>：每一期只用该期之前的数据选号，绝不使用未来信息。
+      这才能诚实地反映策略的真实表现。
+    </p>
+    <div class="formula">
+<span class="cm">// 前向回测流程（draws 按时间倒序，[0] 最新）</span>
+for r = 0 .. rounds-1:
+    testDraw = draws[r]              <span class="cm">// 测试期</span>
+    history  = draws[r+1 ...]        <span class="cm">// 训练集：严格早于测试期</span>
+    stats    = analyze(conf, history, window)
+    picks    = generateMany(stats, strategy, tickets)
+    <span class="cm">// 结算</span>
+    对每注：judge(key, pick, testDraw) → 奖级 + 奖金
+    累计 cost += tickets × 2, prize += Σ 奖金
+
+ROI = prize / cost
+净盈亏 = prize − cost
+    </div>
+    <p>
+      同时运行一个 <b>随机基准</b>（完全随机选号）作为对照组。
+      如果某个策略无法显著跑赢随机，那它就只是心理安慰。
+    </p>
+    <p>
+      实测（双色球 100 期，每期 5 注，窗口 30 期）：均衡型 ROI 40.5%、热号型 22.5%、
+      冷号型 12.5%、遗漏型 14.5%，而 <b>随机基准 36.0%</b> —— 随机跑赢了三个策略。
+      拉到 300 期后全部收敛到返奖率附近。
+    </p>
+
+    <h2 id="m11">11 可复现性</h2>
+    <p>
+      随机数使用 Mulberry32 伪随机算法，由整数种子驱动。相同种子 + 相同窗口 + 相同策略，
+      必定生成完全相同的号码。因此你可以在控制台复算任意一组结果：
+    </p>
+    <div class="formula">
+<span class="cm">// 浏览器控制台可直接运行</span>
+const st = LotteryEngine.analyze(LotteryEngine.CONF.SSQ, LOTTERY_DATA.SSQ, 30);
+LotteryEngine.generateMany(st, 'balance', 5, 20261206);
+
+<span class="cm">// 冷门度评分</span>
+LotteryEngine.popularity([1,2,3,4,5,6], [7], LotteryEngine.CONF.SSQ);
+
+<span class="cm">// 前向回测</span>
+LotteryBacktest.run({ key:'SSQ', draws: LOTTERY_DATA.SSQ, rounds:100,
+                      window:30, tickets:5, strategies:['balance','random'] });
+
+<span class="cm">// 覆盖设计</span>
+LotteryWheel.build({ key:'SSQ', pool:[1,2,3,4,5,6,7,8,9,10], t:4, special:[7] });
+    </div>
+
+    <h2 id="m12">12 边界与免责</h2>
+    <div class="note-box">
+      <b>数学事实：</b>每一期开奖都是独立随机事件，与历史号码没有任何因果关系。
+      任何基于历史数据的统计与「选号」，都无法改变单注的中奖概率。
+      热号不会更「容易出」，冷号也不会「该出了」——这正是独立随机事件的含义。
+    </div>
+    <ul class="bul">
+      <li>本站所有统计只描述「过去发生了什么」，不预测「下一期会是什么」</li>
+      <li>「选号器」是把统计权重转成号码的算法演示，不是投注建议</li>
+      <li>回测功能的意义恰恰是<b>证明</b>：随机基准与各种策略无统计差异</li>
+      <li>覆盖设计能优化「保底」，但改变不了「号码池是否命中」这个概率瓶颈</li>
+      <li>冷门度评分提高的是「中奖时的期望奖金」，不是「中奖概率」</li>
+      <li>数据来自 data.17500.cn 公开开奖记录，请以官方公布结果为准</li>
+      <li>请理性购彩、量力而行，未满 18 周岁不得购买彩票</li>
+    </ul>
+  </div>
+</main>
+
+<script src="assets/js/data.js?v=7954614997"></script>
+<script src="assets/js/engine.js?v=7954614997"></script>
+<script src="assets/js/backtest.js?v=7954614997"></script>
+<script src="assets/js/wheel.js?v=7954614997"></script>
+<script src="assets/js/common.js?v=7954614997"></script>
+<script>UI.init();</script>
+</body>
+</html>
