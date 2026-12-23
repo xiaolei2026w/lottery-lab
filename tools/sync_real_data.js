@@ -196,11 +196,23 @@ function bumpAssetVersion() {
   gitAutoPush();
 }
 
+/** 找到 git.exe：计划任务环境里 PATH 可能不含 git，按常见位置兜底 */
+function findGit() {
+  const cands = [
+    process.env.CLAW_GIT_PATH,
+    'C:\\Users\\Administrator\\AppData\\Roaming\\xiaoyiwork\\runtime\\git-win\\cmd\\git.exe',
+    'C:\\Users\\Administrator\\AppData\\Roaming\\xiaoyiwork\\runtime\\git-win\\mingw64\\bin\\git.exe',
+    'C:\\Program Files\\Git\\cmd\\git.exe',
+  ].filter(Boolean);
+  for (const c of cands) if (fs.existsSync(c)) return c;
+  return 'git';
+}
+
 /** 有改动就 commit + push；没配好远程或没网时只提示、不报错 */
 function gitAutoPush() {
   try {
     const cp = require('child_process');
-    const git = 'git';
+    const git = findGit();
     const env = Object.assign({}, process.env, { GCM_INTERACTIVE: 'never', GIT_TERMINAL_PROMPT: '0' });
     const run = (args) => cp.execFileSync(git, args, { cwd: ROOT, env, stdio: 'pipe' }).toString().trim();
     if (!fs.existsSync(path.join(ROOT, '.git'))) return;
