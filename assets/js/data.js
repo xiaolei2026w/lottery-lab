@@ -1,4 +1,4 @@
-/* 真实开奖数据（来源：data.17500.cn 公开数据，抓取时间 2026-12-23T15:17:48.808Z）
+/* 真实开奖数据（来源：data.17500.cn 公开数据，抓取时间 2026-12-23T17:16:06.790Z）
  * 由 tools/sync_real_data.js 自动生成，请勿手工编辑。
  * SSQ: { issue, date, red:[6], blue:1 }
  * DLT: { issue, date, front:[5], back:[2] }

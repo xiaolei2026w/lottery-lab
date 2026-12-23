@@ -191,6 +191,30 @@ function bumpAssetVersion() {
   } catch (e) {
     console.log('  ⚠ 手机版重打包跳过：' + e.message);
   }
+
+  // 同步后自动提交并推送到 GitHub（线上网址 https://xiaolei2026w.github.io/lottery-lab/ 随之更新）
+  gitAutoPush();
+}
+
+/** 有改动就 commit + push；没配好远程或没网时只提示、不报错 */
+function gitAutoPush() {
+  try {
+    const cp = require('child_process');
+    const git = 'git';
+    const env = Object.assign({}, process.env, { GCM_INTERACTIVE: 'never', GIT_TERMINAL_PROMPT: '0' });
+    const run = (args) => cp.execFileSync(git, args, { cwd: ROOT, env, stdio: 'pipe' }).toString().trim();
+    if (!fs.existsSync(path.join(ROOT, '.git'))) return;
+    const status = run(['status', '--porcelain']);
+    if (!status) { console.log('  ✔ GitHub 无需更新（没有改动）'); return; }
+    run(['add', '-A']);
+    const stamp = new Date().toLocaleString('zh-CN', { hour12: false });
+    run(['commit', '-m', 'data update ' + stamp]);
+    run(['push', 'origin', 'main']);
+    console.log('  ✔ 已推送到 GitHub：https://xiaolei2026w.github.io/lottery-lab/');
+  } catch (e) {
+    const msg = (e.stderr ? e.stderr.toString() : '') || e.message || String(e);
+    console.log('  ⚠ GitHub 自动推送跳过：' + msg.split('\n')[0]);
+  }
 }
 
 main();
