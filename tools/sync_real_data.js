@@ -176,6 +176,14 @@ function bumpAssetVersion() {
   }
   console.log(`  ✔ 已刷新 ${changed} 个页面的资源版本号 v=${ver}`);
 
+  // 先给「下一期」自动生成 AI 推荐（幂等：已有就不重复生成）
+  try {
+    const autoGen = path.join(__dirname, 'reco_gen.js');
+    if (fs.existsSync(autoGen)) require('child_process').execFileSync(process.execPath, [autoGen], { stdio: 'inherit' });
+  } catch (e) {
+    console.log('  ⚠ 下一期推荐生成跳过：' + e.message);
+  }
+
   // 同步刷新 AI 推荐页的数据文件（开奖后自动结算展示）
   try {
     const recoGen = path.join(__dirname, 'build_reco_data.js');
