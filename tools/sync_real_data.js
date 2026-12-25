@@ -168,7 +168,7 @@ function bumpAssetVersion() {
     const p = path.join(ROOT, name);
     if (!fs.existsSync(p)) continue;
     const before = fs.readFileSync(p, 'utf8');
-    const after = before.replace(/(assets\/(?:js|css)\/[\w.]+)(\?v=\d+)?(["'])/g, `$1?v=${ver}$3`);
+    const after = before.replace(/(assets\/(?:js|css)\/[\w.-]+)(\?v=\d+)?(["'])/g, `$1?v=${ver}$3`);
     if (after !== before) {
       fs.writeFileSync(p, after, 'utf8');
       changed++;
