@@ -142,7 +142,7 @@ function listBlobs(sha) {
     `parent ${parentSha}\n` +
     `author ${full.author.name} <${full.author.email}> ${ts} ${tz}\n` +
     `committer ${full.committer.name} <${full.committer.email}> ${ts} ${tz}\n\n` +
-    `${message}\n`;
+    `${message}`; // 末尾不能带换行：GitHub API 保存的 message 已去掉结尾换行
   const localSha = execFileSync(GIT, ['hash-object', '-t', 'commit', '-w', '--stdin'], { cwd: ROOT, input: body, encoding: 'utf8' }).trim();
   console.log('本地重建  :', localSha, localSha === created.sha ? '✔ SHA 一致' : '✘ SHA 不一致');
 
