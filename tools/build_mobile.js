@@ -94,9 +94,16 @@ const html = `<!DOCTYPE html>
 <meta property="og:title" content="走势研习社 · 手机版">
 <meta property="og:description" content="走势研习社手机版：双色球与大乐透历史走势、遗漏、和值统计，AI 推荐战绩与回测记录，支持离线使用。">
 <meta property="og:url" content="https://xiaolei2026w.github.io/lottery-lab/mobile.html">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://xiaolei2026w.github.io/lottery-lab/assets/icons/og-cover.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="走势研习社：把每一期开奖拆成可验证的数字">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="走势研习社 · 手机版">
 <meta name="twitter:description" content="走势研习社手机版：双色球与大乐透历史走势、遗漏、和值统计，AI 推荐战绩与回测记录，支持离线使用。">
+<meta name="twitter:image" content="https://xiaolei2026w.github.io/lottery-lab/assets/icons/og-cover.png">
+<meta name="twitter:image:alt" content="走势研习社：把每一期开奖拆成可验证的数字">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/icons/favicon.png">
 <link rel="icon" href="assets/icons/favicon.ico" sizes="any">
@@ -109,6 +116,26 @@ const html = `<!DOCTYPE html>
 </head>
 <body>
 <a class="skip-link" href="#app">跳到主要内容</a>
+<div class="boot-loader" id="boot-loader" role="status" aria-live="polite">
+  <div class="boot-ring" aria-hidden="true"></div>
+  <div class="boot-text">正在加载数据…</div>
+  <div class="boot-bars" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="boot-sub">数据已内联在本文件里，加载完成后可完全离线使用</div>
+</div>
+<script>
+(function () {
+  var el = document.getElementById('boot-loader');
+  if (!el) return;
+  function hide() {
+    el.classList.add('is-done');
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 400);
+  }
+  // 手机版数据全部内联，DOM 就绪后再多等一帧，等 MOBILE.boot() 把首页渲染出来
+  function later() { setTimeout(hide, 60); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', later);
+  else later();
+})();
+</script>
 
 <header class="topbar">
   <div class="wrap">

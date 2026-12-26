@@ -12,14 +12,23 @@
 <meta property="og:title" content="算法说明 · 走势研习社">
 <meta property="og:description" content="算法说明：走势研习社的全部统计口径、权重公式、冷门度评分与覆盖设计算法，参数公开、结果可复现。">
 <meta property="og:url" content="https://xiaolei2026w.github.io/lottery-lab/method.html">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://xiaolei2026w.github.io/lottery-lab/assets/icons/og-cover.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="走势研习社：把每一期开奖拆成可验证的数字">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="算法说明 · 走势研习社">
 <meta name="twitter:description" content="算法说明：走势研习社的全部统计口径、权重公式、冷门度评分与覆盖设计算法，参数公开、结果可复现。">
+<meta name="twitter:image" content="https://xiaolei2026w.github.io/lottery-lab/assets/icons/og-cover.png">
+<meta name="twitter:image:alt" content="走势研习社：把每一期开奖拆成可验证的数字">
 <link rel="icon" href="assets/icons/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="theme-color" content="#070b16">
 
+<link rel="preload" as="script" href="assets/js/data.js?v=8215781961">
+<link rel="prefetch" href="index.html">
 <link rel="stylesheet" href="assets/css/style.css?v=8215781961">
 <style>
   .doc { max-width: 860px; }
@@ -63,6 +72,33 @@
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳到主要内容</a>
+<div class="boot-loader" id="boot-loader" role="status" aria-live="polite">
+  <div class="boot-ring" aria-hidden="true"></div>
+  <div class="boot-text">正在加载数据…</div>
+  <div class="boot-bars" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="boot-sub">首次打开需要下载约 500 KB 历史数据，网络较慢时约 10–30 秒，请稍候</div>
+  <button class="boot-retry" type="button" hidden onclick="location.reload()">加载太慢？点这里重新加载</button>
+</div>
+<script>
+(function () {
+  var el = document.getElementById('boot-loader');
+  if (!el) return;
+  var timer = setTimeout(function () {
+    var b = el.querySelector('.boot-retry');
+    if (b) b.hidden = false;
+  }, 12000);
+  function hide() {
+    clearTimeout(timer);
+    el.classList.add('is-done');
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 400);
+  }
+  // setTimeout(0)：等 DOMContentLoaded 上所有渲染逻辑跑完再隐藏，避免闪一下空页面
+  function later() { setTimeout(hide, 0); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', later);
+  else later();
+})();
+</script>
+<noscript><style>.boot-loader { display: none !important; }</style></noscript>
 <main class="wrap" id="main-content" tabindex="-1">
   <div class="page-hd">
     <div class="crumb"><a href="index.html">首页</a> / 算法说明</div>
@@ -71,21 +107,22 @@
   </div>
 
   <div class="doc">
-    <div class="toc">
-      <a href="#m1">1 数据与口径</a>
-      <a href="#m2">2 频次与冷热</a>
-      <a href="#m3">3 遗漏</a>
-      <a href="#m4">4 形态指标</a>
-      <a href="#m5">5 选号权重</a>
-      <a href="#m6">6 抽样与校验</a>
-      <a href="#m7">7 扩充维度</a>
-      <a href="#m8">8 冷门度评分</a>
-      <a href="#m9">9 组合覆盖设计</a>
-      <a href="#m10">10 前向回测</a>
-      <a href="#m11">11 可复现性</a>
-      <a href="#m12">12 边界与免责</a>
-    </div>
+    <nav class="toc" id="toc" aria-label="本页目录">
+      <a href="#m1" aria-label="跳转到第 1 数据与口径 节">1 数据与口径</a>
+      <a href="#m2" aria-label="跳转到第 2 频次与冷热 节">2 频次与冷热</a>
+      <a href="#m3" aria-label="跳转到第 3 遗漏 节">3 遗漏</a>
+      <a href="#m4" aria-label="跳转到第 4 形态指标 节">4 形态指标</a>
+      <a href="#m5" aria-label="跳转到第 5 选号权重 节">5 选号权重</a>
+      <a href="#m6" aria-label="跳转到第 6 抽样与校验 节">6 抽样与校验</a>
+      <a href="#m7" aria-label="跳转到第 7 扩充维度 节">7 扩充维度</a>
+      <a href="#m8" aria-label="跳转到第 8 冷门度评分 节">8 冷门度评分</a>
+      <a href="#m9" aria-label="跳转到第 9 组合覆盖设计 节">9 组合覆盖设计</a>
+      <a href="#m10" aria-label="跳转到第 10 前向回测 节">10 前向回测</a>
+      <a href="#m11" aria-label="跳转到第 11 可复现性 节">11 可复现性</a>
+      <a href="#m12" aria-label="跳转到第 12 边界与免责 节">12 边界与免责</a>
+    </nav>
 
+    <section class="doc-sec" aria-labelledby="m1">
     <h2 id="m1">1 数据与统计口径</h2>
     <p>
       页面读取 <code class="mono">assets/js/data.js</code> 中的两个数组：<code class="mono">SSQ</code> 与
@@ -100,6 +137,10 @@
       <dt>副号池</dt><dd>双色球蓝球、大乐透后区（下文统一称「副号」）</dd>
     </div>
 
+      <a class="back-toc" href="#toc">↑ 回到目录</a>
+    </section>
+
+    <section class="doc-sec" aria-labelledby="m2">
     <h2 id="m2">2 频次统计与冷热划分</h2>
     <p>对窗口内每一期的主号做计数，得到号码 <code class="mono">n</code> 的出现次数 <code class="mono">c(n)</code>。</p>
     <div class="formula">
@@ -113,6 +154,10 @@ c(n) ≤ 0.75 × avg  →  冷号 (cold)
     </div>
     <p>热力图上的颜色深浅由 <code class="mono">c(n) / max(c)</code> 线性映射，越深代表窗口内出现越多。</p>
 
+      <a class="back-toc" href="#toc">↑ 回到目录</a>
+    </section>
+
+    <section class="doc-sec" aria-labelledby="m3">
     <h2 id="m3">3 遗漏值</h2>
     <p>
       号码 <code class="mono">n</code> 的遗漏值定义为「距离最近一次出现已经过了多少期」。
@@ -124,30 +169,38 @@ omission(n) = min{ i | 号码 n 出现在第 i 期 }   <span class="cm">// i 从
     </div>
     <p>例如遗漏 0 表示上一期刚开出，遗漏 12 表示已连续 12 期未出现。平均遗漏 = 窗口期数 ÷ 出现次数。</p>
 
+      <a class="back-toc" href="#toc">↑ 回到目录</a>
+    </section>
+
+    <section class="doc-sec" aria-labelledby="m4">
     <h2 id="m4">4 形态指标</h2>
-    <h3>和值</h3>
+    <h3 id="m4-h1">和值</h3>
     <p>每期主号之和，给出均值、标准差、最大最小值。理论均值 = (上限 + 1) ÷ 2 × 主号个数。</p>
     <div class="formula">
 双色球理论均值 = (33 + 1) / 2 × 6 = 102
 大乐透理论均值 = (35 + 1) / 2 × 5 = 90
     </div>
 
-    <h3>奇偶比 / 大小比</h3>
+    <h3 id="m4-h2">奇偶比 / 大小比</h3>
     <p>
       奇数个数 : 偶数个数；大小以中线划分（双色球 1–16 小 / 17–33 大，大乐透 1–17 小 / 18–35 大）。
       同时统计「每期奇偶比」的分布，例如 4:2 在窗口内出现过多少期。
     </p>
 
-    <h3>三区分布</h3>
+    <h3 id="m4-h3">三区分布</h3>
     <p>把号池三等分，统计各区间号码的累计出现占比，用于判断号码是否过度集中。</p>
     <div class="formula">
 双色球：1–11 / 12–22 / 23–33
 大乐透：1–12 / 13–24 / 25–35
     </div>
 
-    <h3>连号</h3>
+    <h3 id="m4-h4">连号</h3>
     <p>若某期主号排序后存在相邻两个号码差值为 1，则记该期为「含连号」，给出窗口内出现期数。</p>
 
+      <a class="back-toc" href="#toc">↑ 回到目录</a>
+    </section>
+
+    <section class="doc-sec" aria-labelledby="m5">
     <h2 id="m5">5 选号权重</h2>
     <p>
       对每个号码构造一个得分 <code class="mono">score(n)</code>，由归一化频次 <code class="mono">f</code>
@@ -170,6 +223,10 @@ score(n) = w_freq × f + w_omit × o + w_flat × 0.5
       得分最终还会乘以 <code class="mono">0.8 ~ 1.2</code> 的随机扰动，避免每次生成完全相同的组合。
     </p>
 
+      <a class="back-toc" href="#toc">↑ 回到目录</a>
+    </section>
+
+    <section class="doc-sec" aria-labelledby="m6">
     <h2 id="m6">6 加权抽样与形态校验</h2>
     <p>得分被当作「权重」，用加权不放回抽样逐个抽出号码，保证一注内不重复。</p>
     <div class="formula">
@@ -191,9 +248,13 @@ r = random() × total
       <b>仅用于比较不同注之间的相对权重，与中奖概率无关</b>。
     </p>
 
+      <a class="back-toc" href="#toc">↑ 回到目录</a>
+    </section>
+
+    <section class="doc-sec" aria-labelledby="m7">
     <h2 id="m7">7 扩充统计维度</h2>
 
-    <h3>AC 值（算术复杂度）</h3>
+    <h3 id="m7-h5">AC 值（算术复杂度）</h3>
     <p>
       统计一注号码所有两两差值的<b>不同个数</b>，减去 (k−1)。它衡量号码的离散程度：
       值越大说明号码越分散、越不像等差数列。
@@ -209,19 +270,23 @@ AC = |{ a<sub>j</sub> − a<sub>i</sub> | i < j }| − (k − 1)
       如果一注的 AC 值很低（如 2、3），说明它接近等差数列或连号，历史上出现概率偏低。
     </p>
 
-    <h3>跨度</h3>
+    <h3 id="m7-h6">跨度</h3>
     <p>跨度 = 最大号 − 最小号。实测双色球平均跨度约 24，标准差约 4.4。</p>
 
-    <h3>重号率</h3>
+    <h3 id="m7-h7">重号率</h3>
     <p>与上一期重复的号码个数。实测双色球近 100 期：平均 1.2 个，<b>79.8%</b> 的期数至少有一个重号，仅 20.2% 完全无重号。</p>
 
-    <h3>尾数分布 / 连号长度 / 区间比</h3>
+    <h3 id="m7-h8">尾数分布 / 连号长度 / 区间比</h3>
     <ul class="bul">
       <li><b>尾数分布</b>：号码个位数（0–9）各出现多少次，用于发现某些尾数被偏好或冷落</li>
       <li><b>连号长度</b>：每期最长连号是几连（无连号 / 2 连 / 3 连…）</li>
       <li><b>区间比</b>：主号在三区中的分布比例，如 2:2:2、3:2:1</li>
     </ul>
 
+      <a class="back-toc" href="#toc">↑ 回到目录</a>
+    </section>
+
+    <section class="doc-sec" aria-labelledby="m8">
     <h2 id="m8">8 冷门度评分（热门号码规避）</h2>
     <p>
       这是唯一能真正提高<b>期望回报</b>的思路。机制不是提高中奖概率，而是避免和其他人选中同一组号：
@@ -252,6 +317,10 @@ AC = |{ a<sub>j</sub> − a<sub>i</sub> | i < j }| − (k − 1)
       随机 1000 注的平均热门度约 <b>53.7</b>，可作为基准参照。
     </p>
 
+      <a class="back-toc" href="#toc">↑ 回到目录</a>
+    </section>
+
+    <section class="doc-sec" aria-labelledby="m9">
     <h2 id="m9">9 组合覆盖设计（缩水）</h2>
     <p>
       这是本站唯一有严肃数学基础的选号优化，本质是组合数学中的 <b>covering design C(v, k, t)</b>：
@@ -289,6 +358,10 @@ AC = |{ a<sub>j</sub> − a<sub>i</sub> | i < j }| − (k − 1)
       —— 这才是真正的概率瓶颈。它只保证：<b>如果</b>池子里出现了 t 个，你至少中这 t 个。
     </div>
 
+      <a class="back-toc" href="#toc">↑ 回到目录</a>
+    </section>
+
+    <section class="doc-sec" aria-labelledby="m10">
     <h2 id="m10">10 前向回测</h2>
     <p>
       回测的<b>关键纪律</b>：每一期只用该期之前的数据选号，绝不使用未来信息。
@@ -318,6 +391,10 @@ ROI = prize / cost
       拉到 300 期后全部收敛到返奖率附近。
     </p>
 
+      <a class="back-toc" href="#toc">↑ 回到目录</a>
+    </section>
+
+    <section class="doc-sec" aria-labelledby="m11">
     <h2 id="m11">11 可复现性</h2>
     <p>
       随机数使用 Mulberry32 伪随机算法，由整数种子驱动。相同种子 + 相同窗口 + 相同策略，
@@ -339,6 +416,10 @@ LotteryBacktest.run({ key:'SSQ', draws: LOTTERY_DATA.SSQ, rounds:100,
 LotteryWheel.build({ key:'SSQ', pool:[1,2,3,4,5,6,7,8,9,10], t:4, special:[7] });
     </div>
 
+      <a class="back-toc" href="#toc">↑ 回到目录</a>
+    </section>
+
+    <section class="doc-sec" aria-labelledby="m12">
     <h2 id="m12">12 边界与免责</h2>
     <div class="note-box">
       <b>数学事实：</b>每一期开奖都是独立随机事件，与历史号码没有任何因果关系。
@@ -354,6 +435,8 @@ LotteryWheel.build({ key:'SSQ', pool:[1,2,3,4,5,6,7,8,9,10], t:4, special:[7] })
       <li>数据来自 data.17500.cn 公开开奖记录，请以官方公布结果为准</li>
       <li>请理性购彩、量力而行，未满 18 周岁不得购买彩票</li>
     </ul>
+      <a class="back-toc" href="#toc">↑ 回到目录</a>
+    </section>
   </div>
 </main>
 

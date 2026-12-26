@@ -83,6 +83,160 @@ function headExtras(file, info) {
 `;
 }
 
+const OG_IMAGE = SITE + 'assets/icons/og-cover.png';
+const OG_IMAGE_ALT = '走势研习社：把每一期开奖拆成可验证的数字';
+
+/* ---------- 1b. OG 分享图 + Twitter 大图 ---------- */
+function patchOgImage(html) {
+  // twitter:card 从 summary 升级为 summary_large_image（显示 1200×630 大图）
+  html = html.replace(
+    /<meta name="twitter:card" content="summary">/,
+    '<meta name="twitter:card" content="summary_large_image">'
+  );
+
+  if (!html.includes('property="og:image"')) {
+    const block = [
+      `<meta property="og:image" content="${OG_IMAGE}">`,
+      `<meta property="og:image:type" content="image/png">`,
+      `<meta property="og:image:width" content="1200">`,
+      `<meta property="og:image:height" content="630">`,
+      `<meta property="og:image:alt" content="${OG_IMAGE_ALT}">`,
+    ].join('\n');
+    // 插在 og:url 之后（og 标签组内部）
+    html = html.replace(/(<meta property="og:url"[^>]*>)/, `$1\n${block}`);
+  }
+
+  if (!html.includes('name="twitter:image"')) {
+    const block = [
+      `<meta name="twitter:image" content="${OG_IMAGE}">`,
+      `<meta name="twitter:image:alt" content="${OG_IMAGE_ALT}">`,
+    ].join('\n');
+    html = html.replace(/(<meta name="twitter:description"[^>]*>)/, `$1\n${block}`);
+  }
+  return html;
+}
+
+/* ---------- 1c. 资源提示：preload 数据脚本 + prefetch 下一页 ---------- */
+// 每页预取「最可能的下一步」，只在同源内预取一个 HTML
+const NEXT_PAGE = {
+  'index.html': 'ssq.html',
+  'ssq.html': 'dlt.html',
+  'dlt.html': 'reco.html',
+  'reco.html': 'history.html',
+  'history.html': 'backtest.html',
+  'backtest.html': 'method.html',
+  'wheel.html': 'backtest.html',
+  'track.html': 'history.html',
+  'method.html': 'index.html',
+};
+
+function patchResourceHints(html, file) {
+  const out = [];
+  // 数据脚本约 490 KB，且位于 </body> 前，提前发起下载能明显缩短首屏空白
+  const dataM = html.match(/<script src="(assets\/js\/data\.js[^"]*)"/);
+  if (dataM && !html.includes('rel="preload"')) {
+    out.push(`<link rel="preload" as="script" href="${dataM[1]}">`);
+  }
+  const next = NEXT_PAGE[file];
+  if (next && !html.includes('rel="prefetch"')) {
+    out.push(`<link rel="prefetch" href="${next}">`);
+  }
+  if (!out.length) return html;
+  // 插在样式表之前，让浏览器尽早看到
+  return html.replace(/(<link rel="stylesheet")/, `${out.join('\n')}\n$1`);
+}
+
+/* ---------- 1d. 首屏加载遮罩（骨架屏） ---------- */
+const LOADER_HTML = `<div class="boot-loader" id="boot-loader" role="status" aria-live="polite">
+  <div class="boot-ring" aria-hidden="true"></div>
+  <div class="boot-text">正在加载数据…</div>
+  <div class="boot-bars" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="boot-sub">首次打开需要下载约 500 KB 历史数据，网络较慢时约 10–30 秒，请稍候</div>
+  <button class="boot-retry" type="button" hidden onclick="location.reload()">加载太慢？点这里重新加载</button>
+</div>
+<script>
+(function () {
+  var el = document.getElementById('boot-loader');
+  if (!el) return;
+  var timer = setTimeout(function () {
+    var b = el.querySelector('.boot-retry');
+    if (b) b.hidden = false;
+  }, 12000);
+  function hide() {
+    clearTimeout(timer);
+    el.classList.add('is-done');
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 400);
+  }
+  // setTimeout(0)：等 DOMContentLoaded 上所有渲染逻辑跑完再隐藏，避免闪一下空页面
+  function later() { setTimeout(hide, 0); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', later);
+  else later();
+})();
+</script>
+<noscript><style>.boot-loader { display: none !important; }</style></noscript>`;
+
+function patchLoader(html) {
+  if (html.includes('id="boot-loader"')) return html;
+  // 放在 skip-link 之后：skip-link 仍是第一个可聚焦元素，遮罩层级更高盖住正文
+  return html.replace(
+    /(<a class="skip-link"[^>]*>[\s\S]*?<\/a>\n?)/,
+    `$1${LOADER_HTML}\n`
+  );
+}
+
+/* ---------- 1e. 算法说明页语义化 ---------- */
+function patchMethodDoc(html) {
+  if (html.includes('class="doc-sec"')) return html;
+  if (!html.includes('<div class="doc">')) return html;
+
+  // 目录 → <nav aria-label>
+  html = html.replace(
+    /<div class="toc">/,
+    '<nav class="toc" id="toc" aria-label="本页目录">'
+  );
+  // 目录收尾的 </div> 换成 </nav>（只换紧跟在 toc 里的那个）
+  html = html.replace(/(<nav class="toc"[^>]*>[\s\S]*?)<\/div>/, '$1</nav>');
+
+  // 目录链接补上「跳转到第 N 节」的读屏说明
+  html = html.replace(
+    /(<nav class="toc"[^>]*>[\s\S]*?<\/nav>)/,
+    (block) => block.replace(/<a href="#(m\d+)">([^<]+)<\/a>/g,
+      '<a href="#$1" aria-label="跳转到第 $2 节">$2</a>')
+  );
+
+  // 切出正文（从第一个 h2 到 .doc 结束）
+  const docStart = html.indexOf('<div class="doc">');
+  const mainEnd = html.indexOf('\n</main>', docStart);
+  const region = html.slice(docStart, mainEnd);
+  const firstH2 = region.indexOf('\n    <h2 id="m1">');
+  if (firstH2 < 0) return html;
+
+  const headPart = region.slice(0, firstH2);
+  let bodyPart = region.slice(firstH2);
+
+  // 去掉 .doc 的收尾 </div>
+  const tailM = bodyPart.match(/\n  <\/div>\s*$/);
+  const tail = tailM ? tailM[0] : '\n  </div>';
+  if (tailM) bodyPart = bodyPart.slice(0, tailM.index);
+
+  // 按 <h2 id="mN"> 分片
+  const parts = bodyPart.split(/(?=\n    <h2 id="m\d+">)/).filter((s) => s.trim());
+
+  // 给 h3 补 id，方便深链
+  let h3n = 0;
+  const sections = parts.map((part) => {
+    const idM = part.match(/<h2 id="(m\d+)">/);
+    const id = idM ? idM[1] : 'sec';
+    const withH3 = part.replace(/<h3(?![^>]*\bid=)>/g, () => `<h3 id="${id}-h${++h3n}">`);
+    return `\n    <section class="doc-sec" aria-labelledby="${id}">${withH3}
+      <a class="back-toc" href="#toc">↑ 回到目录</a>
+    </section>`;
+  });
+
+  const rebuilt = headPart + sections.join('\n') + tail;
+  return html.slice(0, docStart) + rebuilt + html.slice(mainEnd);
+}
+
 const LD_JSON = `
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"走势研习社","alternateName":"Lottery Lab","url":"${SITE}","inLanguage":"zh-CN","description":"双色球与大乐透历史开奖数据的统计分析与算法选号演示，纯统计工具，不承诺中奖。","isAccessibleForFree":true}
@@ -176,12 +330,16 @@ for (const file of Object.keys(PAGES)) {
   const before = html;
 
   html = patchHead(html, file, PAGES[file]);
+  html = patchOgImage(html);
+  html = patchResourceHints(html, file);
   html = patchSkipLink(html);
   html = patchMainId(html);
   html = patchLabels(html);
   html = patchTabs(html);
   html = patchTh(html);
   html = patchEmoji(html);
+  html = patchLoader(html);
+  html = patchMethodDoc(html);
 
   if (html !== before) {
     fs.writeFileSync(p, html, 'utf8');
@@ -193,6 +351,7 @@ for (const file of Object.keys(PAGES)) {
 /* ---------- robots.txt ---------- */
 const robots = `User-agent: *
 Allow: /
+Disallow: /dist/
 Sitemap: ${SITE}sitemap.xml
 `;
 fs.writeFileSync(path.join(ROOT, 'robots.txt'), robots, 'utf8');

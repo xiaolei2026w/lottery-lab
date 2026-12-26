@@ -14,11 +14,20 @@
 <meta property="og:title" content="走势研习社 · 双色球 / 大乐透 历史走势分析">
 <meta property="og:description" content="走势研习社：双色球与大乐透历史开奖数据的频次、遗漏、和值、区间分布统计与算法选号演示，纯统计工具，不承诺中奖。">
 <meta property="og:url" content="https://xiaolei2026w.github.io/lottery-lab/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://xiaolei2026w.github.io/lottery-lab/assets/icons/og-cover.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="走势研习社：把每一期开奖拆成可验证的数字">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="走势研习社 · 双色球 / 大乐透 历史走势分析">
 <meta name="twitter:description" content="走势研习社：双色球与大乐透历史开奖数据的频次、遗漏、和值、区间分布统计与算法选号演示，纯统计工具，不承诺中奖。">
+<meta name="twitter:image" content="https://xiaolei2026w.github.io/lottery-lab/assets/icons/og-cover.png">
+<meta name="twitter:image:alt" content="走势研习社：把每一期开奖拆成可验证的数字">
 <link rel="canonical" href="https://xiaolei2026w.github.io/lottery-lab/">
 <meta name="description" content="双色球、大乐透历史开奖数据的频次、遗漏、和值、区间分布统计与算法选号演示。">
+<link rel="preload" as="script" href="assets/js/data.js?v=8215781961">
+<link rel="prefetch" href="ssq.html">
 <link rel="stylesheet" href="assets/css/style.css?v=8215781961">
 <style>
   .hero { padding: 56px 0 34px; }
@@ -88,6 +97,33 @@
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳到主要内容</a>
+<div class="boot-loader" id="boot-loader" role="status" aria-live="polite">
+  <div class="boot-ring" aria-hidden="true"></div>
+  <div class="boot-text">正在加载数据…</div>
+  <div class="boot-bars" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="boot-sub">首次打开需要下载约 500 KB 历史数据，网络较慢时约 10–30 秒，请稍候</div>
+  <button class="boot-retry" type="button" hidden onclick="location.reload()">加载太慢？点这里重新加载</button>
+</div>
+<script>
+(function () {
+  var el = document.getElementById('boot-loader');
+  if (!el) return;
+  var timer = setTimeout(function () {
+    var b = el.querySelector('.boot-retry');
+    if (b) b.hidden = false;
+  }, 12000);
+  function hide() {
+    clearTimeout(timer);
+    el.classList.add('is-done');
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 400);
+  }
+  // setTimeout(0)：等 DOMContentLoaded 上所有渲染逻辑跑完再隐藏，避免闪一下空页面
+  function later() { setTimeout(hide, 0); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', later);
+  else later();
+})();
+</script>
+<noscript><style>.boot-loader { display: none !important; }</style></noscript>
 <main class="wrap" id="main-content" tabindex="-1">
   <section class="hero">
     <span class="eyebrow"><span aria-hidden="true">◆</span> 纯统计 · 不承诺中奖</span>

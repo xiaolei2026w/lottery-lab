@@ -12,14 +12,23 @@
 <meta property="og:title" content="回测记录 · 走势研习社">
 <meta property="og:description" content="我的回测记录：每次生成的号码自动记录在本机浏览器，开奖后按官方奖级规则自动比对命中与投入产出。">
 <meta property="og:url" content="https://xiaolei2026w.github.io/lottery-lab/track.html">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://xiaolei2026w.github.io/lottery-lab/assets/icons/og-cover.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="走势研习社：把每一期开奖拆成可验证的数字">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="回测记录 · 走势研习社">
 <meta name="twitter:description" content="我的回测记录：每次生成的号码自动记录在本机浏览器，开奖后按官方奖级规则自动比对命中与投入产出。">
+<meta name="twitter:image" content="https://xiaolei2026w.github.io/lottery-lab/assets/icons/og-cover.png">
+<meta name="twitter:image:alt" content="走势研习社：把每一期开奖拆成可验证的数字">
 <link rel="icon" href="assets/icons/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="theme-color" content="#070b16">
 
+<link rel="preload" as="script" href="assets/js/data.js?v=8215781961">
+<link rel="prefetch" href="history.html">
 <link rel="stylesheet" href="assets/css/style.css?v=8215781961">
 <style>
   .rec-batch { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 14px; overflow: hidden; }
@@ -54,6 +63,33 @@
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳到主要内容</a>
+<div class="boot-loader" id="boot-loader" role="status" aria-live="polite">
+  <div class="boot-ring" aria-hidden="true"></div>
+  <div class="boot-text">正在加载数据…</div>
+  <div class="boot-bars" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="boot-sub">首次打开需要下载约 500 KB 历史数据，网络较慢时约 10–30 秒，请稍候</div>
+  <button class="boot-retry" type="button" hidden onclick="location.reload()">加载太慢？点这里重新加载</button>
+</div>
+<script>
+(function () {
+  var el = document.getElementById('boot-loader');
+  if (!el) return;
+  var timer = setTimeout(function () {
+    var b = el.querySelector('.boot-retry');
+    if (b) b.hidden = false;
+  }, 12000);
+  function hide() {
+    clearTimeout(timer);
+    el.classList.add('is-done');
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 400);
+  }
+  // setTimeout(0)：等 DOMContentLoaded 上所有渲染逻辑跑完再隐藏，避免闪一下空页面
+  function later() { setTimeout(hide, 0); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', later);
+  else later();
+})();
+</script>
+<noscript><style>.boot-loader { display: none !important; }</style></noscript>
 <main class="wrap" id="main-content" tabindex="-1">
   <div class="page-hd">
     <div class="crumb"><a href="index.html">首页</a> / 回测记录</div>

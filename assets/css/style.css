@@ -378,3 +378,57 @@ select:focus-visible, input:focus-visible { outline-offset: 1px; }
     scroll-behavior: auto !important;
   }
 }
+
+/* =====================================================
+ *  首屏加载遮罩（骨架屏）
+ *  放在 <body> 顶部，由 common.js 在首屏渲染完成后移除。
+ *  慢网下避免用户看到「空页面」，同时给出明确的中文提示。
+ * ===================================================== */
+.boot-loader {
+  position: fixed; inset: 0; z-index: 300;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 16px; padding: 24px; text-align: center;
+  background: var(--bg);
+  transition: opacity .32s ease, visibility .32s ease;
+}
+.boot-loader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.boot-ring {
+  width: 46px; height: 46px; border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, .12);
+  border-top-color: var(--gold);
+  animation: boot-spin .9s linear infinite;
+}
+@keyframes boot-spin { to { transform: rotate(360deg); } }
+
+/* 骨架条：让「在加载」这件事更直观 */
+.boot-bars { display: flex; flex-direction: column; gap: 8px; width: min(300px, 72vw); margin-top: 2px; }
+.boot-bars i {
+  display: block; height: 9px; border-radius: 99px;
+  background: linear-gradient(90deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,.16) 50%, rgba(255,255,255,.06) 100%);
+  background-size: 200% 100%;
+  animation: boot-shimmer 1.4s ease-in-out infinite;
+}
+.boot-bars i:nth-child(2) { width: 82%; animation-delay: .15s; }
+.boot-bars i:nth-child(3) { width: 64%; animation-delay: .3s; }
+@keyframes boot-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -60% 0; } }
+
+.boot-text { font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: .2px; }
+.boot-sub { font-size: 12.5px; color: var(--text-mute); max-width: 320px; line-height: 1.7; }
+.boot-retry {
+  margin-top: 6px; padding: 9px 18px; border-radius: 10px; border: 0;
+  background: linear-gradient(135deg, #d63445, #b34510);
+  color: #fff; font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer;
+}
+
+/* =====================================================
+ *  算法说明页 · 分节语义
+ * ===================================================== */
+.doc-sec { scroll-margin-top: 78px; }
+.doc h2[id], .doc h3[id] { scroll-margin-top: 78px; }
+.doc-sec:first-of-type h2 { margin-top: 0; }
+.back-toc {
+  display: inline-block; margin: 6px 0 0; font-size: 12.5px;
+  color: var(--text-mute); border-bottom: 1px dashed var(--line-strong);
+}
+.back-toc:hover { color: #fff; }
