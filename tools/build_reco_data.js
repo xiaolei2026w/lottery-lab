@@ -21,12 +21,17 @@ if (fs.existsSync(SRC)) {
 }
 
 // 只输出前端需要的字段
+const LEGACY = ['balance', 'cold']; // 老记录没有 strategy 字段时的默认顺序
 const slim = records.map((r) => ({
   key: r.key,
   afterIssue: r.afterIssue,
   targetIssue: r.targetIssue,
   generatedAt: r.generatedAt || '',
-  picks: (r.picks || []).map((p) => ({ main: p.main, special: p.special })),
+  picks: (r.picks || []).map((p, i) => ({
+    strategy: p.strategy || LEGACY[i] || 'balance',
+    main: p.main,
+    special: p.special,
+  })),
 }));
 
 const now = new Date().toISOString();

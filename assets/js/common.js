@@ -29,15 +29,18 @@
     const html = `
       <header class="topbar">
         <div class="wrap">
-          <a class="logo" href="index.html">
-            <span class="dot">◈</span>
+          <a class="logo" href="index.html" aria-label="走势研习社 首页">
+            <span class="dot" aria-hidden="true">◈</span>
             <span>走势研习社<small>LOTTERY LAB</small></span>
           </a>
-          <nav class="nav">
-            ${NAV.map((n) => `<a href="${n.href}" class="${n.href === cur ? 'on' : ''}">${n.text}</a>`).join('')}
+          <nav class="nav" aria-label="主导航">
+            ${NAV.map((n) => {
+              const on = n.href === cur;
+              return `<a href="${n.href}" class="${on ? 'on' : ''}"${on ? ' aria-current="page"' : ''}>${n.text}</a>`;
+            }).join('')}
           </nav>
           <div class="spacer"></div>
-          <span class="badge-live"><i></i>数据已更新</span>
+          <span class="badge-live"><i aria-hidden="true"></i>数据已更新</span>
         </div>
       </header>`;
     document.body.insertAdjacentHTML('afterbegin', html);

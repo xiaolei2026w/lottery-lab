@@ -4,6 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>大乐透走势分析 · 走势研习社</title>
+<meta name="description" content="大乐透走势分析：前区后区频次热力图、遗漏排行、和值走势、区间分布，支持四种加权策略生成参考号码与冷门度评分。">
+<link rel="canonical" href="https://xiaolei2026w.github.io/lottery-lab/dlt.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="走势研习社">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="大乐透走势分析 · 走势研习社">
+<meta property="og:description" content="大乐透走势分析：前区后区频次热力图、遗漏排行、和值走势、区间分布，支持四种加权策略生成参考号码与冷门度评分。">
+<meta property="og:url" content="https://xiaolei2026w.github.io/lottery-lab/dlt.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="大乐透走势分析 · 走势研习社">
+<meta name="twitter:description" content="大乐透走势分析：前区后区频次热力图、遗漏排行、和值走势、区间分布，支持四种加权策略生成参考号码与冷门度评分。">
+<link rel="icon" href="assets/icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#070b16">
+
 <link rel="stylesheet" href="assets/css/style.css?v=8215781961">
 <style>
   .latest-card { padding: 22px; display: flex; align-items: center; justify-content: space-between; gap: 22px; flex-wrap: wrap; }
@@ -36,8 +52,8 @@
 </style>
 </head>
 <body>
-
-<main class="wrap">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+<main class="wrap" id="main-content" tabindex="-1">
   <div class="page-hd">
     <div class="crumb"><a href="index.html">首页</a> / 大乐透</div>
     <h1 id="page-title">大乐透走势分析</h1>
@@ -63,19 +79,19 @@
     <div class="card-bd">
       <div class="ctrl" style="margin-bottom:16px">
         <div class="field">
-          <label>统计窗口</label>
+          <label for="win-select">统计窗口</label>
           <select id="win-select"></select>
         </div>
         <div class="field">
-          <label>选号策略</label>
+          <label for="strategy-select">选号策略</label>
           <select id="strategy-select"></select>
         </div>
         <div class="field">
-          <label>注数</label>
+          <label for="count-select">注数</label>
           <select id="count-select"></select>
         </div>
         <div class="field">
-          <label>&nbsp;</label>
+          <div class="field-spacer" aria-hidden="true">&nbsp;</div>
           <div class="actions">
             <button class="btn primary" id="gen-btn">生成号码</button>
             <button class="btn ghost" id="copy-btn">复制</button>
@@ -84,7 +100,7 @@
       </div>
 
       <div style="font-size:12.5px;color:var(--text-mute);margin-bottom:14px" id="strategy-desc"></div>
-      <div id="result-list"></div>
+      <div id="result-list" aria-live="polite"></div>
 
       <div id="final-bar" style="display:none;margin-top:14px;padding:12px 14px;background:rgba(168,108,255,.07);border:1px solid rgba(168,108,255,.22);border-radius:10px">
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
@@ -100,7 +116,7 @@
       <div id="track-hint" style="display:none;margin-top:12px;font-size:12.5px;color:var(--text-mute);background:rgba(47,214,163,.08);border:1px solid rgba(47,214,163,.22);border-radius:9px;padding:9px 12px"></div>
 
       <div class="notice" style="margin-top:16px">
-        <span class="ic">⚠️</span>
+        <span class="ic" aria-hidden="true">⚠️</span>
         <div>「贴合度」只表示所选号码在统计权重下的相对得分，<b>不代表中奖概率</b>。每期开奖独立随机，请勿据此投注。</div>
       </div>
     </div>
@@ -196,8 +212,8 @@
     </div>
     <div class="card-bd" style="overflow-x:auto;padding-top:6px">
       <table>
-        <thead>
-          <tr><th>期号</th><th>开奖日期</th><th>开奖号码</th><th>和值</th><th>奇:偶</th></tr>
+        <th scope="col"ead>
+          <tr><th scope="col">期号</th><th scope="col">开奖日期</th><th scope="col">开奖号码</th><th scope="col">和值</th><th scope="col">奇:偶</th></tr>
         </thead>
         <tbody id="recent-body"></tbody>
       </table>

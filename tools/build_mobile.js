@@ -75,7 +75,7 @@ const mobileCss = `
 
 // ---------- 3. 组装 HTML ----------
 const TAB = (id, label) =>
-  `<a data-tab="${id}" onclick="MOBILE.go('${id}')" style="flex:1;text-align:center;padding:10px 0 8px;font-size:10.5px;color:#8b98b4;cursor:pointer;line-height:1.4">${label}</a>`;
+  `<a data-tab="${id}" role="tab" tabindex="0" aria-label="${label}" onclick="MOBILE.go('${id}')" style="flex:1;text-align:center;padding:10px 0 8px;font-size:10.5px;color:#8b98b4;cursor:pointer;line-height:1.4">${label}</a>`;
 
 const html = `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -86,8 +86,20 @@ const html = `<!DOCTYPE html>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#070b16">
 <title>走势研习社 · 手机版</title>
+<meta name="description" content="走势研习社手机版：双色球与大乐透历史走势、遗漏、和值统计，AI 推荐战绩与回测记录，支持离线使用。">
+<link rel="canonical" href="https://xiaolei2026w.github.io/lottery-lab/mobile.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="走势研习社">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="走势研习社 · 手机版">
+<meta property="og:description" content="走势研习社手机版：双色球与大乐透历史走势、遗漏、和值统计，AI 推荐战绩与回测记录，支持离线使用。">
+<meta property="og:url" content="https://xiaolei2026w.github.io/lottery-lab/mobile.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="走势研习社 · 手机版">
+<meta name="twitter:description" content="走势研习社手机版：双色球与大乐透历史走势、遗漏、和值统计，AI 推荐战绩与回测记录，支持离线使用。">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/icons/favicon.png">
+<link rel="icon" href="assets/icons/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="走势研习社">
 <meta name="mobile-web-app-capable" content="yes">
@@ -96,19 +108,20 @@ const html = `<!DOCTYPE html>
 <style>${css}${mobileCss}</style>
 </head>
 <body>
+<a class="skip-link" href="#app">跳到主要内容</a>
 
 <header class="topbar">
   <div class="wrap">
-    <a class="logo" href="#" onclick="MOBILE.go('home');return false;">
-      <span class="dot">◈</span>
+    <a class="logo" href="#" onclick="MOBILE.go('home');return false;" aria-label="走势研习社 首页">
+      <span class="dot" aria-hidden="true">◈</span>
       <span>走势研习社<small>LOTTERY LAB</small></span>
     </a>
     <div class="spacer"></div>
-    <span class="badge-live"><i></i>离线可用</span>
+    <span class="badge-live"><i aria-hidden="true"></i>离线可用</span>
   </div>
 </header>
 
-<main class="wrap" id="app" style="padding-bottom:70px"></main>
+<main class="wrap" id="app" style="padding-bottom:70px" tabindex="-1"></main>
 
 <nav class="tabbar" style="position:fixed;bottom:0;left:0;right:0;z-index:60;background:rgba(7,11,22,.97);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.08);padding-bottom:env(safe-area-inset-bottom)">
   <div class="wrap" style="display:flex;padding:0 4px">

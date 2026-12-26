@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://xiaolei2026w.github.io/lottery-lab/sitemap.xml

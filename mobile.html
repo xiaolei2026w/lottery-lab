@@ -7,8 +7,20 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#070b16">
 <title>走势研习社 · 手机版</title>
+<meta name="description" content="走势研习社手机版：双色球与大乐透历史走势、遗漏、和值统计，AI 推荐战绩与回测记录，支持离线使用。">
+<link rel="canonical" href="https://xiaolei2026w.github.io/lottery-lab/mobile.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="走势研习社">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="走势研习社 · 手机版">
+<meta property="og:description" content="走势研习社手机版：双色球与大乐透历史走势、遗漏、和值统计，AI 推荐战绩与回测记录，支持离线使用。">
+<meta property="og:url" content="https://xiaolei2026w.github.io/lottery-lab/mobile.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="走势研习社 · 手机版">
+<meta name="twitter:description" content="走势研习社手机版：双色球与大乐透历史走势、遗漏、和值统计，AI 推荐战绩与回测记录，支持离线使用。">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/icons/favicon.png">
+<link rel="icon" href="assets/icons/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="走势研习社">
 <meta name="mobile-web-app-capable" content="yes">
@@ -26,7 +38,7 @@
   --line-strong: rgba(255, 255, 255, .16);
   --text: #e8edf7;
   --text-dim: #8b98b4;
-  --text-mute: #5e6b87;
+  --text-mute: #8290ad;   /* 无障碍：原 #5e6b87 在卡片上仅 3.18:1，提到 5.3:1 */
   --red: #ff4d5e;
   --red2: #d92a3c;
   --blue: #3d8bff;
@@ -147,9 +159,10 @@ ul { margin: 0; padding: 0; list-style: none; }
   border-radius: 50%; background: linear-gradient(180deg, rgba(255,255,255,.42), transparent);
   pointer-events: none;
 }
-.ball.red { background: radial-gradient(circle at 34% 26%, #ff7b86, var(--red) 46%, var(--red2) 100%); box-shadow: 0 6px 14px rgba(217, 42, 60, .38); }
-.ball.blue { background: radial-gradient(circle at 34% 26%, #7fb4ff, var(--blue) 46%, var(--blue2) 100%); box-shadow: 0 6px 14px rgba(28, 95, 208, .38); }
-.ball.orange { background: radial-gradient(circle at 34% 26%, #ffb37a, #ff7a2f 46%, #d1541a 100%); box-shadow: 0 6px 14px rgba(209, 84, 26, .38); }
+/* 无障碍：号码球上的白色数字需 ≥4.5:1，故渐变各段压暗（原 #ff4d5e 仅 3.24:1） */
+.ball.red { background: radial-gradient(circle at 34% 26%, #c8323f, #b52c39 46%, #8f1725 100%); box-shadow: 0 6px 14px rgba(217, 42, 60, .38); }
+.ball.blue { background: radial-gradient(circle at 34% 26%, #3d6fc4, #3567bd 46%, #123f8f 100%); box-shadow: 0 6px 14px rgba(28, 95, 208, .38); }
+.ball.orange { background: radial-gradient(circle at 34% 26%, #b85e16, #a85012 46%, #7d2c08 100%); box-shadow: 0 6px 14px rgba(209, 84, 26, .38); }
 .ball.sm { width: 30px; height: 30px; font-size: 13px; }
 .ball.lg { width: 50px; height: 50px; font-size: 20px; }
 .ball.ghost {
@@ -184,7 +197,8 @@ tbody tr:last-child td { border-bottom: none; }
 .btn:hover { background: rgba(255, 255, 255, .1); border-color: rgba(255,255,255,.26); }
 .btn:active { transform: translateY(1px); }
 .btn.primary {
-  background: linear-gradient(135deg, var(--red), #ff7a45);
+  /* 无障碍：白字在渐变两端都需 ≥4.5:1（原 #ff4d5e→#ff7a45 仅 3.2 / 2.6） */
+  background: linear-gradient(135deg, #d63445, #b34510);
   border-color: transparent; color: #fff;
   box-shadow: 0 10px 26px rgba(255, 77, 94, .3);
 }
@@ -203,7 +217,7 @@ select:focus, input:focus { border-color: rgba(255, 77, 94, .6); box-shadow: 0 0
 select option { background: #131c2f; }
 
 .field { display: flex; flex-direction: column; gap: 6px; }
-.field > label { font-size: 12px; color: var(--text-mute); letter-spacing: .3px; }
+.field > label, .field > .field-spacer { font-size: 12px; color: var(--text-mute); letter-spacing: .3px; }
 
 /* ---------- 标签 ---------- */
 .tag {
@@ -315,6 +329,15 @@ footer a:hover { color: var(--text); }
   border-radius: 7px; text-align: center; padding: 4px 0; font-variant-numeric: tabular-nums;
 }
 .pick-res { text-align: right; font-size: 12.5px; white-space: nowrap; }
+.pick-strat {
+  display: inline-block; font-size: 11px; font-weight: 600; line-height: 1.5;
+  padding: 1px 7px; border-radius: 6px; margin-right: 8px; vertical-align: 1px;
+  color: var(--text-dim); background: rgba(255,255,255,.06);
+  border: 1px solid var(--line-strong);
+}
+.pick-strat[data-s="balance"] { color: #cbb2ff; background: rgba(168,108,255,.14); border-color: rgba(168,108,255,.32); }
+.pick-strat[data-s="cold"] { color: #7fb4ff; background: rgba(61,139,255,.14); border-color: rgba(61,139,255,.32); }
+.pick-strat[data-s="hot"] { color: #ff8b95; background: rgba(255,77,94,.14); border-color: rgba(255,77,94,.32); }
 .pick-res .hit { color: var(--text-dim); }
 .pick-res .win { color: #6fe3c0; font-weight: 700; }
 .pick-res .amt { color: var(--gold); font-weight: 700; }
@@ -345,6 +368,43 @@ footer a:hover { color: var(--text); }
   .pick-row { grid-template-columns: 30px 1fr; gap: 8px; padding: 11px 0; }
   .pick-res { grid-column: 2; text-align: left; padding-top: 3px; }
   #overall { grid-template-columns: repeat(2, 1fr) !important; }
+}
+
+/* =====================================================
+ *  无障碍增强
+ * ===================================================== */
+
+/* 键盘焦点：只在键盘操作时显示明显焦点环 */
+:focus-visible {
+  outline: 2px solid #ffb547;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+select:focus-visible, input:focus-visible { outline-offset: 1px; }
+
+/* 跳到主要内容（Tab 键第一下出现） */
+.skip-link {
+  position: fixed; left: 12px; top: -60px; z-index: 999;
+  padding: 10px 16px; border-radius: 10px;
+  background: #ffb547; color: #1a1200; font-weight: 700; font-size: 14px;
+  transition: top .18s;
+}
+.skip-link:focus { top: 12px; }
+
+/* 仅供读屏器朗读的文字 */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* 尊重系统「减少动态效果」设置 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* ===== 手机端适配 ===== */
@@ -389,29 +449,30 @@ footer a:hover { color: var(--text); }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#app">跳到主要内容</a>
 
 <header class="topbar">
   <div class="wrap">
-    <a class="logo" href="#" onclick="MOBILE.go('home');return false;">
-      <span class="dot">◈</span>
+    <a class="logo" href="#" onclick="MOBILE.go('home');return false;" aria-label="走势研习社 首页">
+      <span class="dot" aria-hidden="true">◈</span>
       <span>走势研习社<small>LOTTERY LAB</small></span>
     </a>
     <div class="spacer"></div>
-    <span class="badge-live"><i></i>离线可用</span>
+    <span class="badge-live"><i aria-hidden="true"></i>离线可用</span>
   </div>
 </header>
 
-<main class="wrap" id="app" style="padding-bottom:70px"></main>
+<main class="wrap" id="app" style="padding-bottom:70px" tabindex="-1"></main>
 
 <nav class="tabbar" style="position:fixed;bottom:0;left:0;right:0;z-index:60;background:rgba(7,11,22,.97);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.08);padding-bottom:env(safe-area-inset-bottom)">
   <div class="wrap" style="display:flex;padding:0 4px">
-    <a data-tab="home" onclick="MOBILE.go('home')" style="flex:1;text-align:center;padding:10px 0 8px;font-size:10.5px;color:#8b98b4;cursor:pointer;line-height:1.4">首页</a>
-    <a data-tab="ssq" onclick="MOBILE.go('ssq')" style="flex:1;text-align:center;padding:10px 0 8px;font-size:10.5px;color:#8b98b4;cursor:pointer;line-height:1.4">双色球</a>
-    <a data-tab="dlt" onclick="MOBILE.go('dlt')" style="flex:1;text-align:center;padding:10px 0 8px;font-size:10.5px;color:#8b98b4;cursor:pointer;line-height:1.4">大乐透</a>
-    <a data-tab="reco" onclick="MOBILE.go('reco')" style="flex:1;text-align:center;padding:10px 0 8px;font-size:10.5px;color:#8b98b4;cursor:pointer;line-height:1.4">推荐</a>
-    <a data-tab="history" onclick="MOBILE.go('history')" style="flex:1;text-align:center;padding:10px 0 8px;font-size:10.5px;color:#8b98b4;cursor:pointer;line-height:1.4">历史</a>
-    <a data-tab="backtest" onclick="MOBILE.go('backtest')" style="flex:1;text-align:center;padding:10px 0 8px;font-size:10.5px;color:#8b98b4;cursor:pointer;line-height:1.4">回测</a>
-    <a data-tab="mypicks" onclick="MOBILE.go('mypicks')" style="flex:1;text-align:center;padding:10px 0 8px;font-size:10.5px;color:#8b98b4;cursor:pointer;line-height:1.4">购买</a>
+    <a data-tab="home" role="tab" tabindex="0" aria-label="首页" onclick="MOBILE.go('home')" style="flex:1;text-align:center;padding:10px 0 8px;font-size:10.5px;color:#8b98b4;cursor:pointer;line-height:1.4">首页</a>
+    <a data-tab="ssq" role="tab" tabindex="0" aria-label="双色球" onclick="MOBILE.go('ssq')" style="flex:1;text-align:center;padding:10px 0 8px;font-size:10.5px;color:#8b98b4;cursor:pointer;line-height:1.4">双色球</a>
+    <a data-tab="dlt" role="tab" tabindex="0" aria-label="大乐透" onclick="MOBILE.go('dlt')" style="flex:1;text-align:center;padding:10px 0 8px;font-size:10.5px;color:#8b98b4;cursor:pointer;line-height:1.4">大乐透</a>
+    <a data-tab="reco" role="tab" tabindex="0" aria-label="推荐" onclick="MOBILE.go('reco')" style="flex:1;text-align:center;padding:10px 0 8px;font-size:10.5px;color:#8b98b4;cursor:pointer;line-height:1.4">推荐</a>
+    <a data-tab="history" role="tab" tabindex="0" aria-label="历史" onclick="MOBILE.go('history')" style="flex:1;text-align:center;padding:10px 0 8px;font-size:10.5px;color:#8b98b4;cursor:pointer;line-height:1.4">历史</a>
+    <a data-tab="backtest" role="tab" tabindex="0" aria-label="回测" onclick="MOBILE.go('backtest')" style="flex:1;text-align:center;padding:10px 0 8px;font-size:10.5px;color:#8b98b4;cursor:pointer;line-height:1.4">回测</a>
+    <a data-tab="mypicks" role="tab" tabindex="0" aria-label="购买" onclick="MOBILE.go('mypicks')" style="flex:1;text-align:center;padding:10px 0 8px;font-size:10.5px;color:#8b98b4;cursor:pointer;line-height:1.4">购买</a>
   </div>
 </nav>
 
@@ -1842,15 +1903,18 @@ window.LOTTERY_DATA = {"SSQ":[{"issue":"2026148","date":"2026-12-24","red":[4,13
     const html = `
       <header class="topbar">
         <div class="wrap">
-          <a class="logo" href="index.html">
-            <span class="dot">◈</span>
+          <a class="logo" href="index.html" aria-label="走势研习社 首页">
+            <span class="dot" aria-hidden="true">◈</span>
             <span>走势研习社<small>LOTTERY LAB</small></span>
           </a>
-          <nav class="nav">
-            ${NAV.map((n) => `<a href="${n.href}" class="${n.href === cur ? 'on' : ''}">${n.text}</a>`).join('')}
+          <nav class="nav" aria-label="主导航">
+            ${NAV.map((n) => {
+              const on = n.href === cur;
+              return `<a href="${n.href}" class="${on ? 'on' : ''}"${on ? ' aria-current="page"' : ''}>${n.text}</a>`;
+            }).join('')}
           </nav>
           <div class="spacer"></div>
-          <span class="badge-live"><i></i>数据已更新</span>
+          <span class="badge-live"><i aria-hidden="true"></i>数据已更新</span>
         </div>
       </header>`;
     document.body.insertAdjacentHTML('afterbegin', html);
@@ -2088,7 +2152,7 @@ window.LOTTERY_DATA = {"SSQ":[{"issue":"2026148","date":"2026-12-24","red":[4,13
       const v = lo + (hi - lo) * r;
       const yy = y(v);
       return `<line x1="${P.l}" y1="${yy}" x2="${W - P.r}" y2="${yy}" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
-              <text x="${P.l - 8}" y="${yy + 4}" fill="#5e6b87" font-size="10" text-anchor="end">${v.toFixed(0)}</text>`;
+              <text x="${P.l - 8}" y="${yy + 4}" fill="#8290ad" font-size="10" text-anchor="end">${v.toFixed(0)}</text>`;
     }).join('');
 
     const dots = series.map((s, i) =>
@@ -2097,11 +2161,11 @@ window.LOTTERY_DATA = {"SSQ":[{"issue":"2026148","date":"2026-12-24","red":[4,13
 
     const labels = series.map((s, i) => {
       if (i % Math.ceil(series.length / 8) !== 0 && i !== series.length - 1) return '';
-      return `<text x="${x(i).toFixed(1)}" y="${H - 8}" fill="#5e6b87" font-size="10" text-anchor="middle">${s.issue.slice(-4)}</text>`;
+      return `<text x="${x(i).toFixed(1)}" y="${H - 8}" fill="#8290ad" font-size="10" text-anchor="middle">${s.issue.slice(-4)}</text>`;
     }).join('');
 
     $('sum-chart').innerHTML = `
-      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:240px;display:block">
+      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:240px;display:block" role="img" aria-label="近 ${st.window} 期红球和值走势折线图，均值 ${st.sumStats.avg}">
         <defs>
           <linearGradient id="sumFill" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#ff4d5e" stop-opacity=".32"/>
@@ -2237,7 +2301,7 @@ window.LOTTERY_DATA = {"SSQ":[{"issue":"2026148","date":"2026-12-24","red":[4,13
           const popLabel = pop.hot >= 65 ? '易撞车' : pop.hot >= 45 ? '偏热门' : pop.hot >= 25 ? '一般' : '冷门';
           const tip = pop.factors.length ? ` title="热门因素：${pop.factors.join('、')}"` : '';
           return `<div class="res-row">
-          <label class="res-pick"><input type="checkbox" class="final-cb" data-idx="${i}" ${state.selected.has(i) ? 'checked' : ''}></label>
+          <label class="res-pick"><input type="checkbox" class="final-cb" data-idx="${i}" aria-label="选择第 ${i + 1} 注" ${state.selected.has(i) ? 'checked' : ''}></label>
           <div class="res-idx">${String(i + 1).padStart(2, '0')}</div>
           <div class="balls">${UI.balls(r.main, KEY === 'SSQ' ? 'red' : 'orange', 'sm')}
             <span class="ball-sep">+</span>${UI.balls(r.special, 'blue', 'sm')}</div>
@@ -2423,10 +2487,10 @@ window.LOTTERY_DATA = {"SSQ":[{"issue":"2026148","date":"2026-12-24","red":[4,13
 })();
 </script>
 <script>/* AI 推荐台账（由 tools/build_reco_data.js 自动生成，请勿手工编辑）
- * 生成时间：2026-12-25T16:23:02.059Z
+ * 生成时间：2026-12-25T16:37:23.451Z
  * 记录数：6
  */
-window.RECO_DATA = {"generatedAt":"2026-12-25T16:23:02.059Z","records":[{"key":"SSQ","afterIssue":"2026144","targetIssue":"2026145","generatedAt":"2026-12-15T17:38:47.654Z","picks":[{"main":[3,6,15,24,27,33],"special":[2]},{"main":[4,16,19,29,31,33],"special":[4]}]},{"key":"DLT","afterIssue":"2026143","targetIssue":"2026144","generatedAt":"2026-12-15T17:38:47.654Z","picks":[{"main":[1,16,19,23,32],"special":[4,7]},{"main":[14,17,21,26,33],"special":[3,5]}]},{"key":"SSQ","afterIssue":"2026145","targetIssue":"2026146","generatedAt":"2026-12-18T09:18:48.316Z","picks":[{"main":[1,10,16,20,21,22],"special":[10]},{"main":[9,12,23,29,30,31],"special":[2]}]},{"key":"DLT","afterIssue":"2026144","targetIssue":"2026145","generatedAt":"2026-12-18T09:18:48.316Z","picks":[{"main":[5,18,25,26,35],"special":[8,9]},{"main":[4,5,6,28,29],"special":[1,11]}]},{"key":"SSQ","afterIssue":"2026148","targetIssue":"2026149","generatedAt":"2026-12-25T16:15:46.627Z","picks":[{"main":[1,8,20,26,32,33],"special":[10]},{"main":[14,15,17,19,26,33],"special":[3]}]},{"key":"DLT","afterIssue":"2026147","targetIssue":"2026148","generatedAt":"2026-12-25T16:15:46.636Z","picks":[{"main":[2,11,14,25,33],"special":[2,3]},{"main":[4,14,29,33,35],"special":[8,10]}]}]};
+window.RECO_DATA = {"generatedAt":"2026-12-25T16:37:23.451Z","records":[{"key":"SSQ","afterIssue":"2026144","targetIssue":"2026145","generatedAt":"2026-12-15T17:38:47.654Z","picks":[{"strategy":"balance","main":[3,6,15,24,27,33],"special":[2]},{"strategy":"cold","main":[4,16,19,29,31,33],"special":[4]}]},{"key":"DLT","afterIssue":"2026143","targetIssue":"2026144","generatedAt":"2026-12-15T17:38:47.654Z","picks":[{"strategy":"balance","main":[1,16,19,23,32],"special":[4,7]},{"strategy":"cold","main":[14,17,21,26,33],"special":[3,5]}]},{"key":"SSQ","afterIssue":"2026145","targetIssue":"2026146","generatedAt":"2026-12-18T09:18:48.316Z","picks":[{"strategy":"balance","main":[1,10,16,20,21,22],"special":[10]},{"strategy":"cold","main":[9,12,23,29,30,31],"special":[2]}]},{"key":"DLT","afterIssue":"2026144","targetIssue":"2026145","generatedAt":"2026-12-18T09:18:48.316Z","picks":[{"strategy":"balance","main":[5,18,25,26,35],"special":[8,9]},{"strategy":"cold","main":[4,5,6,28,29],"special":[1,11]}]},{"key":"SSQ","afterIssue":"2026148","targetIssue":"2026149","generatedAt":"2026-12-25T16:15:46.627Z","picks":[{"strategy":"balance","main":[1,8,20,26,32,33],"special":[10]},{"strategy":"cold","main":[14,15,17,19,26,33],"special":[3]},{"strategy":"hot","main":[4,11,16,23,30,32],"special":[14]}]},{"key":"DLT","afterIssue":"2026147","targetIssue":"2026148","generatedAt":"2026-12-25T16:15:46.636Z","picks":[{"strategy":"balance","main":[2,11,14,25,33],"special":[2,3]},{"strategy":"cold","main":[4,14,29,33,35],"special":[8,10]},{"strategy":"hot","main":[12,14,23,30,33],"special":[10,12]}]}]};
 </script>
 <script>/* =====================================================
  *  AI 推荐页渲染逻辑（桌面 reco.html 与手机版共用）
@@ -2528,6 +2592,14 @@ window.RECO_DATA = {"generatedAt":"2026-12-25T16:23:02.059Z","records":[{"key":"
       </div>`;
   }
 
+  /** 策略标签（老记录没有 strategy 字段时按序号兜底） */
+  const STRAT_NAME = { balance: '均衡', cold: '冷号', hot: '热号', omission: '遗漏' };
+  const LEGACY_STRAT = ['balance', 'cold'];
+  function stratOf(pick, i) {
+    const k = (pick && pick.strategy) || LEGACY_STRAT[i] || 'balance';
+    return { key: k, name: STRAT_NAME[k] || k };
+  }
+
   /** 推荐列表 HTML */
   function listHtml(settled) {
     if (!settled.length) {
@@ -2543,6 +2615,7 @@ window.RECO_DATA = {"generatedAt":"2026-12-25T16:23:02.059Z","records":[{"key":"
       const mainCls = r.key === 'SSQ' ? 'red' : 'orange';
       const rowsHtml = s.rows.map((row, i) => {
         const j = row.j;
+        const st = stratOf(row.pick, i);
         const balls = window.UI.balls(row.pick.main, mainCls, 'sm') +
           '<span class="ball-sep">+</span>' + window.UI.balls(row.pick.special, 'blue', 'sm');
         let res;
@@ -2552,7 +2625,7 @@ window.RECO_DATA = {"generatedAt":"2026-12-25T16:23:02.059Z","records":[{"key":"
         return `<div class="pick-row">
           <div class="pick-no">${i + 1}</div>
           <div class="balls">${balls}</div>
-          <div class="pick-res">${res}</div>
+          <div class="pick-res"><span class="pick-strat" data-s="${st.key}">${st.name}</span>${res}</div>
         </div>`;
       }).join('');
 
@@ -2624,16 +2697,16 @@ window.RECO_DATA = {"generatedAt":"2026-12-25T16:23:02.059Z","records":[{"key":"
 
       <a onclick="MOBILE.go('ssq')" style="display:block;padding:17px;border-radius:15px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,.015));margin-bottom:11px">
         <div style="font-size:16.5px;font-weight:800">🔴 双色球</div>
-        <div style="font-size:11.5px;color:#5e6b87;margin-top:2px">红球 33 选 6 · 蓝球 16 选 1</div>
+        <div style="font-size:11.5px;color:#8290ad;margin-top:2px">红球 33 选 6 · 蓝球 16 选 1</div>
         <div style="margin:13px 0 9px">${UI.drawBalls(E.CONF.SSQ, s, 'lg')}</div>
-        <div style="font-size:11px;color:#5e6b87">最新：第 ${s.issue} 期 · ${s.date}</div>
+        <div style="font-size:11px;color:#8290ad">最新：第 ${s.issue} 期 · ${s.date}</div>
       </a>
 
       <a onclick="MOBILE.go('dlt')" style="display:block;padding:17px;border-radius:15px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,.015));margin-bottom:14px">
         <div style="font-size:16.5px;font-weight:800">🟠 大乐透</div>
-        <div style="font-size:11.5px;color:#5e6b87;margin-top:2px">前区 35 选 5 · 后区 12 选 2</div>
+        <div style="font-size:11.5px;color:#8290ad;margin-top:2px">前区 35 选 5 · 后区 12 选 2</div>
         <div style="margin:13px 0 9px">${UI.drawBalls(E.CONF.DLT, d, 'lg')}</div>
-        <div style="font-size:11px;color:#5e6b87">最新：第 ${d.issue} 期 · ${d.date}</div>
+        <div style="font-size:11px;color:#8290ad">最新：第 ${d.issue} 期 · ${d.date}</div>
       </a>
 
       <div class="stat-grid">
@@ -2666,10 +2739,10 @@ window.RECO_DATA = {"generatedAt":"2026-12-25T16:23:02.059Z","records":[{"key":"
       </div>
 
       <section class="card" style="margin-bottom:11px;padding:15px">
-        <div style="font-size:11px;color:#5e6b87;margin-bottom:8px">最新开奖</div>
+        <div style="font-size:11px;color:#8290ad;margin-bottom:8px">最新开奖</div>
         <div class="balls" id="latest-balls"></div>
         <div style="font-size:11.5px;color:#8b98b4;margin-top:8px" id="latest-meta"></div>
-        <div style="font-size:11px;color:#5e6b87;margin-top:5px" id="latest-repeat"></div>
+        <div style="font-size:11px;color:#8290ad;margin-top:5px" id="latest-repeat"></div>
       </section>
 
       <div class="stat-grid" id="stat-grid" style="margin-bottom:11px"></div>
@@ -2688,7 +2761,7 @@ window.RECO_DATA = {"generatedAt":"2026-12-25T16:23:02.059Z","records":[{"key":"
               </div>
             </div>
           </div>
-          <div style="font-size:11.5px;color:#5e6b87;margin-bottom:9px" id="strategy-desc"></div>
+          <div style="font-size:11.5px;color:#8290ad;margin-bottom:9px" id="strategy-desc"></div>
           <div id="result-list"></div>
 
           <div id="final-bar" style="display:none;margin-top:11px;padding:11px 12px;background:rgba(168,108,255,.07);border:1px solid rgba(168,108,255,.22);border-radius:9px">
@@ -2770,7 +2843,7 @@ window.RECO_DATA = {"generatedAt":"2026-12-25T16:23:02.059Z","records":[{"key":"
         const sum = main.reduce((a, b) => a + b, 0);
         return `<tr>
           <td class="mono" style="font-size:11px">${x.issue}</td>
-          <td style="color:#5e6b87;font-size:10.5px">${x.date.slice(5)}</td>
+          <td style="color:#8290ad;font-size:10.5px">${x.date.slice(5)}</td>
           <td>${UI.balls(main, st.key === 'SSQ' ? 'red' : 'orange', 'sm')}<span class="ball-sep">+</span>${UI.balls(spec, 'blue', 'sm')}</td>
           <td class="num" style="font-size:12px">${sum}</td>
         </tr>`;
@@ -2780,7 +2853,7 @@ window.RECO_DATA = {"generatedAt":"2026-12-25T16:23:02.059Z","records":[{"key":"
         <div class="card" style="padding:5px 10px">
           <table><thead><tr><th>期号</th><th>日期</th><th>号码</th><th>和值</th></tr></thead><tbody>${body}</tbody></table>
         </div>
-        <div style="text-align:center;font-size:11.5px;color:#5e6b87;padding:9px 0">共 ${list.length} 期 · 第 ${st.page}/${pages} 页</div>
+        <div style="text-align:center;font-size:11.5px;color:#8290ad;padding:9px 0">共 ${list.length} 期 · 第 ${st.page}/${pages} 页</div>
       `;
 
       const mk = (label, p, on, dis) =>
@@ -2848,7 +2921,7 @@ window.RECO_DATA = {"generatedAt":"2026-12-25T16:23:02.059Z","records":[{"key":"
     const windowSize = +$('b-window').value;
     const tickets = +$('b-tickets').value;
 
-    $('b-out').innerHTML = '<div style="text-align:center;padding:26px;color:#5e6b87;font-size:13px">正在回测…</div>';
+    $('b-out').innerHTML = '<div style="text-align:center;padding:26px;color:#8290ad;font-size:13px">正在回测…</div>';
 
     setTimeout(() => {
       let r;
@@ -2926,7 +2999,7 @@ window.RECO_DATA = {"generatedAt":"2026-12-25T16:23:02.059Z","records":[{"key":"
     app().innerHTML = `
       <div class="page-hd">
         <h1 style="font-size:21px">AI 推荐战绩</h1>
-        <p class="lead" style="margin-top:5px;font-size:12.5px">每期开奖前各出一注，开奖后自动结算，全部如实展示</p>
+        <p class="lead" style="margin-top:5px;font-size:12.5px">每期开奖前各出三注（均衡 / 冷号 / 热号），开奖后自动结算，全部如实展示</p>
       </div>
 
       <section class="card" style="margin-bottom:14px">
@@ -2976,7 +3049,7 @@ window.RECO_DATA = {"generatedAt":"2026-12-25T16:23:02.059Z","records":[{"key":"
       const settled = T.settleFinalAll(window.LOTTERY_DATA, st.key);
 
       if (!settled.length) {
-        body.innerHTML = `<div style="text-align:center;padding:32px 16px;color:#5e6b87;font-size:13px;line-height:1.8">
+        body.innerHTML = `<div style="text-align:center;padding:32px 16px;color:#8290ad;font-size:13px;line-height:1.8">
           还没有「${KEYNAME[st.key]}」的购买记录<br>去「${KEYNAME[st.key]}」页生成号码，勾选后点「定选并保存本期」</div>`;
         return;
       }
@@ -3004,7 +3077,7 @@ window.RECO_DATA = {"generatedAt":"2026-12-25T16:23:02.059Z","records":[{"key":"
           const m = r.pick.main.map((n) => `<span class="ball ${mainCls} sm">${String(n).padStart(2, '0')}</span>`).join('');
           const sp = r.pick.special.map((n) => `<span class="ball blue sm">${String(n).padStart(2, '0')}</span>`).join('');
           return `<div style="display:flex;align-items:center;gap:5px;padding:4px 0;flex-wrap:wrap">
-            <span style="color:#5e6b87;font-size:10px;min-width:14px">${i + 1}</span>
+            <span style="color:#8290ad;font-size:10px;min-width:14px">${i + 1}</span>
             <span class="balls">${m}<span class="ball-sep">+</span>${sp}</span>
             <span style="font-size:10px;color:#8b98b4">中${hit}</span>${prizeTxt}
           </div>`;
@@ -3014,10 +3087,10 @@ window.RECO_DATA = {"generatedAt":"2026-12-25T16:23:02.059Z","records":[{"key":"
             <b>${target}</b>
             <span style="${pcls};font-size:11.5px">${profit === null ? '—' : (profit > 0 ? '+' : '') + profit.toLocaleString('zh-CN') + ' 元'}</span>
           </div>
-          <div style="font-size:10.5px;color:#5e6b87;margin-bottom:3px">${s.draw ? s.draw.date : ''} · 投入 ${s.cost} · 奖金 ${s.totalPrize}</div>
+          <div style="font-size:10.5px;color:#8290ad;margin-bottom:3px">${s.draw ? s.draw.date : ''} · 投入 ${s.cost} · 奖金 ${s.totalPrize}</div>
           ${pickLines}
           <div style="text-align:right;margin-top:4px">
-            <a onclick="MOBILE.delFinal('${s.rec.id}')" style="font-size:10.5px;color:#5e6b87;text-decoration:underline;cursor:pointer">删除</a>
+            <a onclick="MOBILE.delFinal('${s.rec.id}')" style="font-size:10.5px;color:#8290ad;text-decoration:underline;cursor:pointer">删除</a>
           </div>
         </div>`;
       }).join('');
@@ -3047,6 +3120,7 @@ window.RECO_DATA = {"generatedAt":"2026-12-25T16:23:02.059Z","records":[{"key":"
       const on = a.dataset.tab === page;
       a.style.color = on ? '#ff6b7a' : '#8b98b4';
       a.style.fontWeight = on ? '700' : '400';
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     window.scrollTo(0, 0);
     (PAGES[page] || renderHome)();
@@ -3061,7 +3135,18 @@ window.RECO_DATA = {"generatedAt":"2026-12-25T16:23:02.059Z","records":[{"key":"
     },
   };
 
-  function boot() { go('home'); }
+  function boot() {
+    // 底部页签支持键盘：Tab 聚焦 + Enter/空格 切换
+    document.querySelectorAll('[data-tab]').forEach((a) => {
+      a.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          go(a.dataset.tab);
+        }
+      });
+    });
+    go('home');
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();

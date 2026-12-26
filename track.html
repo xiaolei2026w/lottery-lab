@@ -4,6 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>回测记录 · 走势研习社</title>
+<meta name="description" content="我的回测记录：每次生成的号码自动记录在本机浏览器，开奖后按官方奖级规则自动比对命中与投入产出。">
+<link rel="canonical" href="https://xiaolei2026w.github.io/lottery-lab/track.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="走势研习社">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="回测记录 · 走势研习社">
+<meta property="og:description" content="我的回测记录：每次生成的号码自动记录在本机浏览器，开奖后按官方奖级规则自动比对命中与投入产出。">
+<meta property="og:url" content="https://xiaolei2026w.github.io/lottery-lab/track.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="回测记录 · 走势研习社">
+<meta name="twitter:description" content="我的回测记录：每次生成的号码自动记录在本机浏览器，开奖后按官方奖级规则自动比对命中与投入产出。">
+<link rel="icon" href="assets/icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#070b16">
+
 <link rel="stylesheet" href="assets/css/style.css?v=8215781961">
 <style>
   .rec-batch { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 14px; overflow: hidden; }
@@ -37,8 +53,8 @@
 </style>
 </head>
 <body>
-
-<main class="wrap">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+<main class="wrap" id="main-content" tabindex="-1">
   <div class="page-hd">
     <div class="crumb"><a href="index.html">首页</a> / 回测记录</div>
     <h1>回测记录</h1>
@@ -60,10 +76,10 @@
   </div>
 
   <!-- 记录列表 -->
-  <div id="list"></div>
+  <div id="list" aria-live="polite"></div>
 
   <div class="notice" style="margin-top:20px">
-    <span class="ic">⚠️</span>
+    <span class="ic" aria-hidden="true">⚠️</span>
     <div>
       「命中」按<b>官方奖级规则</b>判定，奖金为<b>固定参考值</b>（一等奖等浮动奖按常见水平估算，实际以官方公告为准）。
       本页只是让您<b>看清自己选号的历史表现</b>，不代表未来能中奖。彩票每期独立随机，请理性购彩。

@@ -98,6 +98,14 @@
       </div>`;
   }
 
+  /** 策略标签（老记录没有 strategy 字段时按序号兜底） */
+  const STRAT_NAME = { balance: '均衡', cold: '冷号', hot: '热号', omission: '遗漏' };
+  const LEGACY_STRAT = ['balance', 'cold'];
+  function stratOf(pick, i) {
+    const k = (pick && pick.strategy) || LEGACY_STRAT[i] || 'balance';
+    return { key: k, name: STRAT_NAME[k] || k };
+  }
+
   /** 推荐列表 HTML */
   function listHtml(settled) {
     if (!settled.length) {
@@ -113,6 +121,7 @@
       const mainCls = r.key === 'SSQ' ? 'red' : 'orange';
       const rowsHtml = s.rows.map((row, i) => {
         const j = row.j;
+        const st = stratOf(row.pick, i);
         const balls = window.UI.balls(row.pick.main, mainCls, 'sm') +
           '<span class="ball-sep">+</span>' + window.UI.balls(row.pick.special, 'blue', 'sm');
         let res;
@@ -122,7 +131,7 @@
         return `<div class="pick-row">
           <div class="pick-no">${i + 1}</div>
           <div class="balls">${balls}</div>
-          <div class="pick-res">${res}</div>
+          <div class="pick-res"><span class="pick-strat" data-s="${st.key}">${st.name}</span>${res}</div>
         </div>`;
       }).join('');
 

@@ -10,7 +10,7 @@
   --line-strong: rgba(255, 255, 255, .16);
   --text: #e8edf7;
   --text-dim: #8b98b4;
-  --text-mute: #5e6b87;
+  --text-mute: #8290ad;   /* 无障碍：原 #5e6b87 在卡片上仅 3.18:1，提到 5.3:1 */
   --red: #ff4d5e;
   --red2: #d92a3c;
   --blue: #3d8bff;
@@ -131,9 +131,10 @@ ul { margin: 0; padding: 0; list-style: none; }
   border-radius: 50%; background: linear-gradient(180deg, rgba(255,255,255,.42), transparent);
   pointer-events: none;
 }
-.ball.red { background: radial-gradient(circle at 34% 26%, #ff7b86, var(--red) 46%, var(--red2) 100%); box-shadow: 0 6px 14px rgba(217, 42, 60, .38); }
-.ball.blue { background: radial-gradient(circle at 34% 26%, #7fb4ff, var(--blue) 46%, var(--blue2) 100%); box-shadow: 0 6px 14px rgba(28, 95, 208, .38); }
-.ball.orange { background: radial-gradient(circle at 34% 26%, #ffb37a, #ff7a2f 46%, #d1541a 100%); box-shadow: 0 6px 14px rgba(209, 84, 26, .38); }
+/* 无障碍：号码球上的白色数字需 ≥4.5:1，故渐变各段压暗（原 #ff4d5e 仅 3.24:1） */
+.ball.red { background: radial-gradient(circle at 34% 26%, #c8323f, #b52c39 46%, #8f1725 100%); box-shadow: 0 6px 14px rgba(217, 42, 60, .38); }
+.ball.blue { background: radial-gradient(circle at 34% 26%, #3d6fc4, #3567bd 46%, #123f8f 100%); box-shadow: 0 6px 14px rgba(28, 95, 208, .38); }
+.ball.orange { background: radial-gradient(circle at 34% 26%, #b85e16, #a85012 46%, #7d2c08 100%); box-shadow: 0 6px 14px rgba(209, 84, 26, .38); }
 .ball.sm { width: 30px; height: 30px; font-size: 13px; }
 .ball.lg { width: 50px; height: 50px; font-size: 20px; }
 .ball.ghost {
@@ -168,7 +169,8 @@ tbody tr:last-child td { border-bottom: none; }
 .btn:hover { background: rgba(255, 255, 255, .1); border-color: rgba(255,255,255,.26); }
 .btn:active { transform: translateY(1px); }
 .btn.primary {
-  background: linear-gradient(135deg, var(--red), #ff7a45);
+  /* 无障碍：白字在渐变两端都需 ≥4.5:1（原 #ff4d5e→#ff7a45 仅 3.2 / 2.6） */
+  background: linear-gradient(135deg, #d63445, #b34510);
   border-color: transparent; color: #fff;
   box-shadow: 0 10px 26px rgba(255, 77, 94, .3);
 }
@@ -187,7 +189,7 @@ select:focus, input:focus { border-color: rgba(255, 77, 94, .6); box-shadow: 0 0
 select option { background: #131c2f; }
 
 .field { display: flex; flex-direction: column; gap: 6px; }
-.field > label { font-size: 12px; color: var(--text-mute); letter-spacing: .3px; }
+.field > label, .field > .field-spacer { font-size: 12px; color: var(--text-mute); letter-spacing: .3px; }
 
 /* ---------- 标签 ---------- */
 .tag {
@@ -299,6 +301,15 @@ footer a:hover { color: var(--text); }
   border-radius: 7px; text-align: center; padding: 4px 0; font-variant-numeric: tabular-nums;
 }
 .pick-res { text-align: right; font-size: 12.5px; white-space: nowrap; }
+.pick-strat {
+  display: inline-block; font-size: 11px; font-weight: 600; line-height: 1.5;
+  padding: 1px 7px; border-radius: 6px; margin-right: 8px; vertical-align: 1px;
+  color: var(--text-dim); background: rgba(255,255,255,.06);
+  border: 1px solid var(--line-strong);
+}
+.pick-strat[data-s="balance"] { color: #cbb2ff; background: rgba(168,108,255,.14); border-color: rgba(168,108,255,.32); }
+.pick-strat[data-s="cold"] { color: #7fb4ff; background: rgba(61,139,255,.14); border-color: rgba(61,139,255,.32); }
+.pick-strat[data-s="hot"] { color: #ff8b95; background: rgba(255,77,94,.14); border-color: rgba(255,77,94,.32); }
 .pick-res .hit { color: var(--text-dim); }
 .pick-res .win { color: #6fe3c0; font-weight: 700; }
 .pick-res .amt { color: var(--gold); font-weight: 700; }
@@ -329,4 +340,41 @@ footer a:hover { color: var(--text); }
   .pick-row { grid-template-columns: 30px 1fr; gap: 8px; padding: 11px 0; }
   .pick-res { grid-column: 2; text-align: left; padding-top: 3px; }
   #overall { grid-template-columns: repeat(2, 1fr) !important; }
+}
+
+/* =====================================================
+ *  无障碍增强
+ * ===================================================== */
+
+/* 键盘焦点：只在键盘操作时显示明显焦点环 */
+:focus-visible {
+  outline: 2px solid #ffb547;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+select:focus-visible, input:focus-visible { outline-offset: 1px; }
+
+/* 跳到主要内容（Tab 键第一下出现） */
+.skip-link {
+  position: fixed; left: 12px; top: -60px; z-index: 999;
+  padding: 10px 16px; border-radius: 10px;
+  background: #ffb547; color: #1a1200; font-weight: 700; font-size: 14px;
+  transition: top .18s;
+}
+.skip-link:focus { top: 12px; }
+
+/* 仅供读屏器朗读的文字 */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* 尊重系统「减少动态效果」设置 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

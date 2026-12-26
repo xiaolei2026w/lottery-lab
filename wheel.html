@@ -4,6 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>组合覆盖设计 · 走势研习社</title>
+<meta name="description" content="组合覆盖设计（缩水）：用最少的注数保证号码池中命中 t 个开奖号时至少中 t 个，组合数学 covering design 的实用工具。">
+<link rel="canonical" href="https://xiaolei2026w.github.io/lottery-lab/wheel.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="走势研习社">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="组合覆盖设计 · 走势研习社">
+<meta property="og:description" content="组合覆盖设计（缩水）：用最少的注数保证号码池中命中 t 个开奖号时至少中 t 个，组合数学 covering design 的实用工具。">
+<meta property="og:url" content="https://xiaolei2026w.github.io/lottery-lab/wheel.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="组合覆盖设计 · 走势研习社">
+<meta name="twitter:description" content="组合覆盖设计（缩水）：用最少的注数保证号码池中命中 t 个开奖号时至少中 t 个，组合数学 covering design 的实用工具。">
+<link rel="icon" href="assets/icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#070b16">
+
 <link rel="stylesheet" href="assets/css/style.css?v=8215781961">
 <style>
   .pick-grid {
@@ -57,8 +73,8 @@
 </style>
 </head>
 <body>
-
-<main class="wrap">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+<main class="wrap" id="main-content" tabindex="-1">
   <div class="page-hd">
     <div class="crumb"><a href="index.html">首页</a> / 覆盖设计</div>
     <h1>组合覆盖设计（缩水）</h1>
@@ -76,7 +92,7 @@
     </div>
     <div class="card-bd">
       <div class="field" style="margin-bottom:14px;max-width:200px">
-        <label>玩法</label>
+        <label for="key-select">玩法</label>
         <select id="key-select">
           <option value="SSQ">双色球</option>
           <option value="DLT">大乐透</option>
@@ -107,11 +123,11 @@
     <div class="card-bd">
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;align-items:end">
         <div class="field">
-          <label>保证命中主号个数 t</label>
+          <label for="t-select">保证命中主号个数 t</label>
           <select id="t-select"></select>
         </div>
         <div class="field">
-          <label>&nbsp;</label>
+          <div class="field-spacer" aria-hidden="true">&nbsp;</div>
           <button class="btn primary" id="build-btn">生成覆盖方案</button>
         </div>
       </div>
@@ -119,10 +135,10 @@
     </div>
   </section>
 
-  <div id="output"></div>
+  <div id="output" aria-live="polite"></div>
 
   <div class="notice" style="margin-top:20px">
-    <span class="ic">💡</span>
+    <span class="ic" aria-hidden="true">💡</span>
     <div>
       <b>必须理解的边界：</b>覆盖设计保证的是「如果你的号码池里出现了 t 个开奖号码，你至少中这 t 个」。
       但它<b>不能</b>保证开奖号码会落在你的池子里 —— 这才是关键的概率瓶颈。
@@ -228,11 +244,11 @@
   function build() {
     const c = conf();
     if (state.main.length < c.mainCount) {
-      $('output').innerHTML = `<div class="notice"><span class="ic">✘</span><div>请至少选择 ${c.mainCount} 个主号（当前 ${state.main.length} 个）</div></div>`;
+      $('output').innerHTML = `<div class="notice"><span class="ic" aria-hidden="true">✘</span><div>请至少选择 ${c.mainCount} 个主号（当前 ${state.main.length} 个）</div></div>`;
       return;
     }
     if (!state.t || state.t < 2) {
-      $('output').innerHTML = `<div class="notice"><span class="ic">✘</span><div>请先选择一个保证等级 t（至少为 2）</div></div>`;
+      $('output').innerHTML = `<div class="notice"><span class="ic" aria-hidden="true">✘</span><div>请先选择一个保证等级 t（至少为 2）</div></div>`;
       return;
     }
 
@@ -250,7 +266,7 @@
           maxBlocks: 500,
         });
       } catch (e) {
-        $('output').innerHTML = `<div class="notice"><span class="ic">✘</span><div>${e.message}</div></div>`;
+        $('output').innerHTML = `<div class="notice"><span class="ic" aria-hidden="true">✘</span><div>${e.message}</div></div>`;
         return;
       }
       const ms = Math.round(performance.now() - t0);

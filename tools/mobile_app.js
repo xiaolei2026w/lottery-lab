@@ -36,16 +36,16 @@
 
       <a onclick="MOBILE.go('ssq')" style="display:block;padding:17px;border-radius:15px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,.015));margin-bottom:11px">
         <div style="font-size:16.5px;font-weight:800">🔴 双色球</div>
-        <div style="font-size:11.5px;color:#5e6b87;margin-top:2px">红球 33 选 6 · 蓝球 16 选 1</div>
+        <div style="font-size:11.5px;color:#8290ad;margin-top:2px">红球 33 选 6 · 蓝球 16 选 1</div>
         <div style="margin:13px 0 9px">${UI.drawBalls(E.CONF.SSQ, s, 'lg')}</div>
-        <div style="font-size:11px;color:#5e6b87">最新：第 ${s.issue} 期 · ${s.date}</div>
+        <div style="font-size:11px;color:#8290ad">最新：第 ${s.issue} 期 · ${s.date}</div>
       </a>
 
       <a onclick="MOBILE.go('dlt')" style="display:block;padding:17px;border-radius:15px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,.015));margin-bottom:14px">
         <div style="font-size:16.5px;font-weight:800">🟠 大乐透</div>
-        <div style="font-size:11.5px;color:#5e6b87;margin-top:2px">前区 35 选 5 · 后区 12 选 2</div>
+        <div style="font-size:11.5px;color:#8290ad;margin-top:2px">前区 35 选 5 · 后区 12 选 2</div>
         <div style="margin:13px 0 9px">${UI.drawBalls(E.CONF.DLT, d, 'lg')}</div>
-        <div style="font-size:11px;color:#5e6b87">最新：第 ${d.issue} 期 · ${d.date}</div>
+        <div style="font-size:11px;color:#8290ad">最新：第 ${d.issue} 期 · ${d.date}</div>
       </a>
 
       <div class="stat-grid">
@@ -78,10 +78,10 @@
       </div>
 
       <section class="card" style="margin-bottom:11px;padding:15px">
-        <div style="font-size:11px;color:#5e6b87;margin-bottom:8px">最新开奖</div>
+        <div style="font-size:11px;color:#8290ad;margin-bottom:8px">最新开奖</div>
         <div class="balls" id="latest-balls"></div>
         <div style="font-size:11.5px;color:#8b98b4;margin-top:8px" id="latest-meta"></div>
-        <div style="font-size:11px;color:#5e6b87;margin-top:5px" id="latest-repeat"></div>
+        <div style="font-size:11px;color:#8290ad;margin-top:5px" id="latest-repeat"></div>
       </section>
 
       <div class="stat-grid" id="stat-grid" style="margin-bottom:11px"></div>
@@ -100,7 +100,7 @@
               </div>
             </div>
           </div>
-          <div style="font-size:11.5px;color:#5e6b87;margin-bottom:9px" id="strategy-desc"></div>
+          <div style="font-size:11.5px;color:#8290ad;margin-bottom:9px" id="strategy-desc"></div>
           <div id="result-list"></div>
 
           <div id="final-bar" style="display:none;margin-top:11px;padding:11px 12px;background:rgba(168,108,255,.07);border:1px solid rgba(168,108,255,.22);border-radius:9px">
@@ -182,7 +182,7 @@
         const sum = main.reduce((a, b) => a + b, 0);
         return `<tr>
           <td class="mono" style="font-size:11px">${x.issue}</td>
-          <td style="color:#5e6b87;font-size:10.5px">${x.date.slice(5)}</td>
+          <td style="color:#8290ad;font-size:10.5px">${x.date.slice(5)}</td>
           <td>${UI.balls(main, st.key === 'SSQ' ? 'red' : 'orange', 'sm')}<span class="ball-sep">+</span>${UI.balls(spec, 'blue', 'sm')}</td>
           <td class="num" style="font-size:12px">${sum}</td>
         </tr>`;
@@ -192,7 +192,7 @@
         <div class="card" style="padding:5px 10px">
           <table><thead><tr><th>期号</th><th>日期</th><th>号码</th><th>和值</th></tr></thead><tbody>${body}</tbody></table>
         </div>
-        <div style="text-align:center;font-size:11.5px;color:#5e6b87;padding:9px 0">共 ${list.length} 期 · 第 ${st.page}/${pages} 页</div>
+        <div style="text-align:center;font-size:11.5px;color:#8290ad;padding:9px 0">共 ${list.length} 期 · 第 ${st.page}/${pages} 页</div>
       `;
 
       const mk = (label, p, on, dis) =>
@@ -260,7 +260,7 @@
     const windowSize = +$('b-window').value;
     const tickets = +$('b-tickets').value;
 
-    $('b-out').innerHTML = '<div style="text-align:center;padding:26px;color:#5e6b87;font-size:13px">正在回测…</div>';
+    $('b-out').innerHTML = '<div style="text-align:center;padding:26px;color:#8290ad;font-size:13px">正在回测…</div>';
 
     setTimeout(() => {
       let r;
@@ -338,7 +338,7 @@
     app().innerHTML = `
       <div class="page-hd">
         <h1 style="font-size:21px">AI 推荐战绩</h1>
-        <p class="lead" style="margin-top:5px;font-size:12.5px">每期开奖前各出一注，开奖后自动结算，全部如实展示</p>
+        <p class="lead" style="margin-top:5px;font-size:12.5px">每期开奖前各出三注（均衡 / 冷号 / 热号），开奖后自动结算，全部如实展示</p>
       </div>
 
       <section class="card" style="margin-bottom:14px">
@@ -388,7 +388,7 @@
       const settled = T.settleFinalAll(window.LOTTERY_DATA, st.key);
 
       if (!settled.length) {
-        body.innerHTML = `<div style="text-align:center;padding:32px 16px;color:#5e6b87;font-size:13px;line-height:1.8">
+        body.innerHTML = `<div style="text-align:center;padding:32px 16px;color:#8290ad;font-size:13px;line-height:1.8">
           还没有「${KEYNAME[st.key]}」的购买记录<br>去「${KEYNAME[st.key]}」页生成号码，勾选后点「定选并保存本期」</div>`;
         return;
       }
@@ -416,7 +416,7 @@
           const m = r.pick.main.map((n) => `<span class="ball ${mainCls} sm">${String(n).padStart(2, '0')}</span>`).join('');
           const sp = r.pick.special.map((n) => `<span class="ball blue sm">${String(n).padStart(2, '0')}</span>`).join('');
           return `<div style="display:flex;align-items:center;gap:5px;padding:4px 0;flex-wrap:wrap">
-            <span style="color:#5e6b87;font-size:10px;min-width:14px">${i + 1}</span>
+            <span style="color:#8290ad;font-size:10px;min-width:14px">${i + 1}</span>
             <span class="balls">${m}<span class="ball-sep">+</span>${sp}</span>
             <span style="font-size:10px;color:#8b98b4">中${hit}</span>${prizeTxt}
           </div>`;
@@ -426,10 +426,10 @@
             <b>${target}</b>
             <span style="${pcls};font-size:11.5px">${profit === null ? '—' : (profit > 0 ? '+' : '') + profit.toLocaleString('zh-CN') + ' 元'}</span>
           </div>
-          <div style="font-size:10.5px;color:#5e6b87;margin-bottom:3px">${s.draw ? s.draw.date : ''} · 投入 ${s.cost} · 奖金 ${s.totalPrize}</div>
+          <div style="font-size:10.5px;color:#8290ad;margin-bottom:3px">${s.draw ? s.draw.date : ''} · 投入 ${s.cost} · 奖金 ${s.totalPrize}</div>
           ${pickLines}
           <div style="text-align:right;margin-top:4px">
-            <a onclick="MOBILE.delFinal('${s.rec.id}')" style="font-size:10.5px;color:#5e6b87;text-decoration:underline;cursor:pointer">删除</a>
+            <a onclick="MOBILE.delFinal('${s.rec.id}')" style="font-size:10.5px;color:#8290ad;text-decoration:underline;cursor:pointer">删除</a>
           </div>
         </div>`;
       }).join('');
@@ -459,6 +459,7 @@
       const on = a.dataset.tab === page;
       a.style.color = on ? '#ff6b7a' : '#8b98b4';
       a.style.fontWeight = on ? '700' : '400';
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     window.scrollTo(0, 0);
     (PAGES[page] || renderHome)();
@@ -473,7 +474,18 @@
     },
   };
 
-  function boot() { go('home'); }
+  function boot() {
+    // 底部页签支持键盘：Tab 聚焦 + Enter/空格 切换
+    document.querySelectorAll('[data-tab]').forEach((a) => {
+      a.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          go(a.dataset.tab);
+        }
+      });
+    });
+    go('home');
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();

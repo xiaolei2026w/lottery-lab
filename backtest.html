@@ -4,6 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>策略回测 · 走势研习社</title>
+<meta name="description" content="策略回测：严格前向回测检验四种选号策略，并与随机基准对照，输出 ROI、累计盈亏曲线与各奖级命中数。">
+<link rel="canonical" href="https://xiaolei2026w.github.io/lottery-lab/backtest.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="走势研习社">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="策略回测 · 走势研习社">
+<meta property="og:description" content="策略回测：严格前向回测检验四种选号策略，并与随机基准对照，输出 ROI、累计盈亏曲线与各奖级命中数。">
+<meta property="og:url" content="https://xiaolei2026w.github.io/lottery-lab/backtest.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="策略回测 · 走势研习社">
+<meta name="twitter:description" content="策略回测：严格前向回测检验四种选号策略，并与随机基准对照，输出 ROI、累计盈亏曲线与各奖级命中数。">
+<link rel="icon" href="assets/icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#070b16">
+
 <link rel="stylesheet" href="assets/css/style.css?v=8215781961">
 <style>
   .ctrl-panel {
@@ -41,8 +57,8 @@
 </style>
 </head>
 <body>
-
-<main class="wrap">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+<main class="wrap" id="main-content" tabindex="-1">
   <div class="page-hd">
     <div class="crumb"><a href="index.html">首页</a> / 策略回测</div>
     <h1>策略回测</h1>
@@ -60,14 +76,14 @@
     <div class="card-bd">
       <div class="ctrl-panel">
         <div class="field">
-          <label>玩法</label>
+          <label for="key-select">玩法</label>
           <select id="key-select">
             <option value="SSQ">双色球</option>
             <option value="DLT">大乐透</option>
           </select>
         </div>
         <div class="field">
-          <label>回测期数</label>
+          <label for="rounds-select">回测期数</label>
           <select id="rounds-select">
             <option value="50">50 期</option>
             <option value="100" selected>100 期</option>
@@ -77,7 +93,7 @@
           </select>
         </div>
         <div class="field">
-          <label>统计窗口</label>
+          <label for="window-select">统计窗口</label>
           <select id="window-select">
             <option value="10">近 10 期</option>
             <option value="20">近 20 期</option>
@@ -86,7 +102,7 @@
           </select>
         </div>
         <div class="field">
-          <label>每期注数</label>
+          <label for="tickets-select">每期注数</label>
           <select id="tickets-select">
             <option value="1">1 注</option>
             <option value="3">3 注</option>
@@ -95,7 +111,7 @@
           </select>
         </div>
         <div class="field">
-          <label>&nbsp;</label>
+          <div class="field-spacer" aria-hidden="true">&nbsp;</div>
           <div class="actions">
             <button class="btn primary" id="run-btn">开始回测</button>
           </div>
@@ -107,12 +123,12 @@
         <span><i style="background:#ff9a4d"></i>热号型</span>
         <span><i style="background:#3d8bff"></i>冷号型</span>
         <span><i style="background:#a86cff"></i>遗漏型</span>
-        <span><i style="background:#5e6b87"></i>随机基准</span>
+        <span><i style="background:#8290ad"></i>随机基准</span>
       </div>
     </div>
   </section>
 
-  <div id="output">
+  <div id="output" aria-live="polite">
     <div class="loading">设置好参数后点「开始回测」</div>
   </div>
 
@@ -125,7 +141,7 @@
     <div class="card-bd">
       <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
         <div class="field" style="margin:0">
-          <label style="font-size:12px">玩法</label>
+          <label style="font-size:12px" for="my-key-select">玩法</label>
           <select id="my-key-select" style="min-width:120px">
             <option value="SSQ">双色球</option>
             <option value="DLT">大乐透</option>
@@ -144,7 +160,7 @@
   </section>
 
   <div class="notice" style="margin-top:20px">
-    <span class="ic">⚠️</span>
+    <span class="ic" aria-hidden="true">⚠️</span>
     <div>
       <b>怎么读这个结果：</b>所有策略的长期回报率都会收敛到 <b>约 -49%</b>（官方返奖率约 51%）。
       如果某个策略在某个区间「跑赢」了随机，那只是<b>随机波动</b>，拉长期数就会回归。
@@ -165,7 +181,7 @@
 
   const $ = (id) => document.getElementById(id);
   const COLORS = {
-    balance: '#ff4d5e', hot: '#ff9a4d', cold: '#3d8bff', omission: '#a86cff', random: '#5e6b87',
+    balance: '#ff4d5e', hot: '#ff9a4d', cold: '#3d8bff', omission: '#a86cff', random: '#8290ad',
   };
 
   function money(n) {
@@ -196,12 +212,12 @@
           seed: 20261206,
         });
       } catch (e) {
-        $('output').innerHTML = `<div class="notice"><span class="ic">✘</span><div>回测失败：${e.message}</div></div>`;
+        $('output').innerHTML = `<div class="notice"><span class="ic" aria-hidden="true">✘</span><div>回测失败：${e.message}</div></div>`;
         return;
       }
       const ms = Math.round(performance.now() - t0);
       if (res.error) {
-        $('output').innerHTML = `<div class="notice"><span class="ic">✘</span><div>${res.error}</div></div>`;
+        $('output').innerHTML = `<div class="notice"><span class="ic" aria-hidden="true">✘</span><div>${res.error}</div></div>`;
         return;
       }
       render(res, ms);
@@ -306,10 +322,10 @@
         </div>
         <div class="card-bd" style="overflow-x:auto">
           <table class="bt-table">
-            <thead>
+            <th scope="col"ead>
               <tr>
-                <th>策略</th><th>投入(元)</th><th>奖金(元)</th><th>净盈亏(元)</th>
-                <th>ROI</th><th>中奖注数</th><th>命中率</th><th>最高奖级</th>
+                <th scope="col">策略</th><th scope="col">投入(元)</th><th scope="col">奖金(元)</th><th scope="col">净盈亏(元)</th>
+                <th scope="col">ROI</th><th scope="col">中奖注数</th><th scope="col">命中率</th><th scope="col">最高奖级</th>
               </tr>
             </thead>
             <tbody>${rows}</tbody>
@@ -317,7 +333,7 @@
         </div>
         <div class="card-bd" style="padding-top:0">
           <div class="${verdictCls}">
-            <span class="ic">📊</span>
+            <span class="ic" aria-hidden="true">📊</span>
             <div>${verdictText}</div>
           </div>
         </div>
@@ -360,7 +376,7 @@
       const v = lo + (hi - lo) * r;
       const yy = y(v);
       return `<line x1="${P.l}" y1="${yy}" x2="${W - P.r}" y2="${yy}" stroke="rgba(255,255,255,.07)"/>
-              <text x="${P.l - 8}" y="${yy + 4}" fill="#5e6b87" font-size="10" text-anchor="end">${Math.round(v)}</text>`;
+              <text x="${P.l - 8}" y="${yy + 4}" fill="#8290ad" font-size="10" text-anchor="end">${Math.round(v)}</text>`;
     }).join('');
 
     const zeroY = y(0);
@@ -377,10 +393,10 @@
       .filter((v, i, arr) => arr.indexOf(v) === i)
       .map((i) => {
         const iss = list[0].cumulative[i].issue;
-        return `<text x="${x(i).toFixed(1)}" y="${H - 8}" fill="#5e6b87" font-size="10" text-anchor="middle">${iss.slice(-4)}</text>`;
+        return `<text x="${x(i).toFixed(1)}" y="${H - 8}" fill="#8290ad" font-size="10" text-anchor="middle">${iss.slice(-4)}</text>`;
       }).join('');
 
-    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="各策略累计盈亏曲线对比图">
       ${grid}${zeroLine}${lines}${xLabels}
     </svg>`;
   }
@@ -473,7 +489,7 @@
     if (sum.settledTickets > 0) {
       const ret = sum.cost > 0 ? (sum.netProfit / sum.cost) * 100 : 0;
       verdict = `<div class="verdict warn" style="margin-top:16px">
-        <span class="ic">📌</span>
+        <span class="ic" aria-hidden="true">📌</span>
         <div>你已结算 <b>${sum.settledTickets}</b> 注，投入 <b>${sum.cost}</b> 元，回收 <b>${sum.prize}</b> 元，
         净回报 <b>${ret > 0 ? '+' : ''}${ret.toFixed(1)}%</b>。
         ${sum.bestPrize !== null ? `最高中过 <b>${T.PRIZE_TABLE[key][sum.bestPrize].name}</b>。` : ''}
@@ -484,7 +500,7 @@
     body.innerHTML = `<div class="stat-grid">${cardsHtml}</div>${chart}
       <div style="overflow-x:auto;margin-top:16px">
         <table class="bt-table">
-          <thead><tr><th>目标期</th><th>定选号码</th><th>投入</th><th>奖金</th><th>盈亏</th><th>操作</th></tr></thead>
+          <th scope="col"ead><tr><th scope="col">目标期</th><th scope="col">定选号码</th><th scope="col">投入</th><th scope="col">奖金</th><th scope="col">盈亏</th><th scope="col">操作</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
       </div>${verdict}`;
@@ -512,15 +528,15 @@
     const grid = [0, 0.25, 0.5, 0.75, 1].map((t) => {
       const v = min + (max - min) * t;
       return `<line x1="${P.l}" y1="${y(v).toFixed(1)}" x2="${W - P.r}" y2="${y(v).toFixed(1)}" stroke="rgba(255,255,255,.06)"/>
-        <text x="${P.l - 8}" y="${(y(v) + 3).toFixed(1)}" fill="#5e6b87" font-size="10" text-anchor="end">${Math.round(v)}</text>`;
+        <text x="${P.l - 8}" y="${(y(v) + 3).toFixed(1)}" fill="#8290ad" font-size="10" text-anchor="end">${Math.round(v)}</text>`;
     }).join('');
     const d = cumulative.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ');
     const color = vals[vals.length - 1] >= 0 ? '#6fe3c0' : '#ff8b95';
     const zeroLine = `<line x1="${P.l}" y1="${zeroY}" x2="${W - P.r}" y2="${zeroY}" stroke="rgba(255,255,255,.28)" stroke-width="1" stroke-dasharray="4 3"/>`;
     const xLabels = [0, Math.floor(n / 2), n - 1]
       .filter((v, i, a) => a.indexOf(v) === i)
-      .map((i) => `<text x="${x(i).toFixed(1)}" y="${H - 8}" fill="#5e6b87" font-size="10" text-anchor="middle">${cumulative[i].issue.slice(-4)}</text>`).join('');
-    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:260px;display:block">
+      .map((i) => `<text x="${x(i).toFixed(1)}" y="${H - 8}" fill="#8290ad" font-size="10" text-anchor="middle">${cumulative[i].issue.slice(-4)}</text>`).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:260px;display:block" role="img" aria-label="我的购买记录累计盈亏曲线图">
       ${grid}${zeroLine}<path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>${xLabels}
     </svg>`;
   }

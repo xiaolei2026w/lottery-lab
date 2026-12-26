@@ -4,6 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>历史开奖数据 · 走势研习社</title>
+<meta name="description" content="双色球、大乐透全部历史开奖数据查询：按期号搜索、按和值排序、分页浏览，覆盖双色球 2003 年至今、大乐透 2007 年至今。">
+<link rel="canonical" href="https://xiaolei2026w.github.io/lottery-lab/history.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="走势研习社">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="历史开奖数据 · 走势研习社">
+<meta property="og:description" content="双色球、大乐透全部历史开奖数据查询：按期号搜索、按和值排序、分页浏览，覆盖双色球 2003 年至今、大乐透 2007 年至今。">
+<meta property="og:url" content="https://xiaolei2026w.github.io/lottery-lab/history.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="历史开奖数据 · 走势研习社">
+<meta name="twitter:description" content="双色球、大乐透全部历史开奖数据查询：按期号搜索、按和值排序、分页浏览，覆盖双色球 2003 年至今、大乐透 2007 年至今。">
+<link rel="icon" href="assets/icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#070b16">
+
 <link rel="stylesheet" href="assets/css/style.css?v=8215781961">
 <style>
   .tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
@@ -11,6 +27,7 @@
     padding: 8px 16px; border-radius: 10px; font-size: 14px; cursor: pointer;
     border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--text-dim);
     transition: .18s; user-select: none;
+    font-family: inherit;
   }
   .tab:hover { color: var(--text); }
   .tab.on { color: #fff; background: rgba(255,77,94,.16); border-color: rgba(255,77,94,.4); }
@@ -32,30 +49,33 @@
 </style>
 </head>
 <body>
-
-<main class="wrap">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+<main class="wrap" id="main-content" tabindex="-1">
   <div class="page-hd">
     <div class="crumb"><a href="index.html">首页</a> / 历史开奖</div>
     <h1>历史开奖数据</h1>
     <p class="lead">全部收录期次的开奖记录，支持玩法切换、期号搜索、按和值排序与分页浏览。</p>
   </div>
 
-  <div class="tabs">
-    <div class="tab on" data-key="SSQ">双色球</div>
-    <div class="tab" data-key="DLT">大乐透</div>
+  <div class="tabs" role="tablist" aria-label="选择玩法">
+    <button type="button" class="tab on" data-key="SSQ" role="tab" aria-selected="true">双色球</button>
+    <button type="button" class="tab" data-key="DLT" role="tab" aria-selected="false">大乐透</button>
   </div>
 
   <section class="card">
     <div class="card-bd">
       <div class="toolbar">
-        <input type="text" id="q" placeholder="搜索期号或日期，如 2026140 / 12-06" style="width:260px">
-        <select id="sort">
+        <label class="sr-only" for="q">搜索期号或日期</label>
+        <input type="text" id="q" placeholder="搜索期号或日期，如 2026140 / 12-06" style="width:260px" aria-label="搜索期号或日期">
+        <label class="sr-only" for="sort">排序方式</label>
+        <select id="sort" aria-label="排序方式">
           <option value="issue-desc">期号 · 新→旧</option>
           <option value="issue-asc">期号 · 旧→新</option>
           <option value="sum-desc">和值 · 高→低</option>
           <option value="sum-asc">和值 · 低→高</option>
         </select>
-        <select id="size">
+        <label class="sr-only" for="size">每页显示条数</label>
+        <select id="size" aria-label="每页显示条数">
           <option value="10">每页 10 条</option>
           <option value="20" selected>每页 20 条</option>
           <option value="50">每页 50 条</option>
@@ -66,14 +86,14 @@
 
       <div style="overflow-x:auto">
         <table>
-          <thead>
+          <th scope="col"ead>
             <tr>
-              <th style="width:110px">期号</th>
-              <th style="width:120px">开奖日期</th>
-              <th>开奖号码</th>
-              <th style="width:90px">和值</th>
-              <th style="width:90px">奇:偶</th>
-              <th style="width:90px">跨度</th>
+              <th scope="col" style="width:110px">期号</th>
+              <th scope="col" style="width:120px">开奖日期</th>
+              <th scope="col">开奖号码</th>
+              <th scope="col" style="width:90px">和值</th>
+              <th scope="col" style="width:90px">奇:偶</th>
+              <th scope="col" style="width:90px">跨度</th>
             </tr>
           </thead>
           <tbody id="rows"></tbody>
@@ -85,7 +105,7 @@
   </section>
 
   <div style="margin-top:18px" class="notice">
-    <span class="ic">ℹ️</span>
+    <span class="ic" aria-hidden="true">ℹ️</span>
     <div>本页数据为真实历史开奖记录（数据源：data.17500.cn 公开数据），覆盖双色球自 2003 年首期至今、大乐透自 2007 年首期至今。可用 <code class="mono">node tools/sync_real_data.js</code> 一键更新至最新一期。</div>
   </div>
 </main>
@@ -174,13 +194,27 @@
     });
   }
 
-  document.querySelectorAll('.tab').forEach((t) => {
-    t.onclick = () => {
-      document.querySelectorAll('.tab').forEach((x) => x.classList.remove('on'));
-      t.classList.add('on');
-      state.key = t.dataset.key;
-      state.page = 1;
-      render();
+  const tabs = [...document.querySelectorAll('.tab')];
+  const setTab = (t) => {
+    tabs.forEach((x) => {
+      const on = x === t;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    state.key = t.dataset.key;
+    state.page = 1;
+    render();
+  };
+  tabs.forEach((t) => {
+    t.onclick = () => setTab(t);
+    // 键盘：左右方向键在页签间切换（WAI-ARIA tablist 模式）
+    t.onkeydown = (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      const i = tabs.indexOf(t);
+      const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      n.focus();
+      setTab(n);
     };
   });
 

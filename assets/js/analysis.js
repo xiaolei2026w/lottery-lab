@@ -176,7 +176,7 @@
       const v = lo + (hi - lo) * r;
       const yy = y(v);
       return `<line x1="${P.l}" y1="${yy}" x2="${W - P.r}" y2="${yy}" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
-              <text x="${P.l - 8}" y="${yy + 4}" fill="#5e6b87" font-size="10" text-anchor="end">${v.toFixed(0)}</text>`;
+              <text x="${P.l - 8}" y="${yy + 4}" fill="#8290ad" font-size="10" text-anchor="end">${v.toFixed(0)}</text>`;
     }).join('');
 
     const dots = series.map((s, i) =>
@@ -185,11 +185,11 @@
 
     const labels = series.map((s, i) => {
       if (i % Math.ceil(series.length / 8) !== 0 && i !== series.length - 1) return '';
-      return `<text x="${x(i).toFixed(1)}" y="${H - 8}" fill="#5e6b87" font-size="10" text-anchor="middle">${s.issue.slice(-4)}</text>`;
+      return `<text x="${x(i).toFixed(1)}" y="${H - 8}" fill="#8290ad" font-size="10" text-anchor="middle">${s.issue.slice(-4)}</text>`;
     }).join('');
 
     $('sum-chart').innerHTML = `
-      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:240px;display:block">
+      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:240px;display:block" role="img" aria-label="近 ${st.window} 期红球和值走势折线图，均值 ${st.sumStats.avg}">
         <defs>
           <linearGradient id="sumFill" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#ff4d5e" stop-opacity=".32"/>
@@ -325,7 +325,7 @@
           const popLabel = pop.hot >= 65 ? '易撞车' : pop.hot >= 45 ? '偏热门' : pop.hot >= 25 ? '一般' : '冷门';
           const tip = pop.factors.length ? ` title="热门因素：${pop.factors.join('、')}"` : '';
           return `<div class="res-row">
-          <label class="res-pick"><input type="checkbox" class="final-cb" data-idx="${i}" ${state.selected.has(i) ? 'checked' : ''}></label>
+          <label class="res-pick"><input type="checkbox" class="final-cb" data-idx="${i}" aria-label="选择第 ${i + 1} 注" ${state.selected.has(i) ? 'checked' : ''}></label>
           <div class="res-idx">${String(i + 1).padStart(2, '0')}</div>
           <div class="balls">${UI.balls(r.main, KEY === 'SSQ' ? 'red' : 'orange', 'sm')}
             <span class="ball-sep">+</span>${UI.balls(r.special, 'blue', 'sm')}</div>
